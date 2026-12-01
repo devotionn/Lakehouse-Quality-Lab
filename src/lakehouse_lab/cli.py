@@ -5,17 +5,19 @@ from .dataset import FAULTS, export
 from .runtime import seed, spark_session, evidence
 from .pipeline import full_load, replay
 from .iceberg import inspect
+from .quality import SparkQueries, evaluate
 
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["export", "seed", "ingest", "replay", "inspect"])
+    p.add_argument("command", choices=["export", "seed", "ingest", "replay", "inspect", "quality"])
     p.add_argument("--size", type=int, default=int(os.getenv("LAB_SIZE", "1000")))
     p.add_argument("--seed", type=int, default=int(os.getenv("LAB_SEED", "7")))
     p.add_argument("--out", type=Path, default=Path("artifacts/data"))
     p.add_argument("--fault", choices=FAULTS)
     p.add_argument("--high", type=int, default=6)
     p.add_argument("--table", default="lab.ods.orders")
+    p.add_argument("--rules", type=Path, default=Path("config/lakehouse-rules.yml"))
     a = p.parse_args()
     if a.command == "export":
         export(a.out, a.size, a.seed, a.fault)
@@ -28,6 +30,11 @@ def main() -> None:
                 full_load(s)
             elif a.command == "replay":
                 replay(s, a.high, retries=2)
+            elif a.command == "quality":
+                results = evaluate(SparkQueries(s), a.rules, Path("artifacts/quality"))
+                print(evidence("quality-summary", {r.rule_id: r.status for r in results}))
+                if any(r.status != "PASS" and r.severity == "error" for r in results):
+                    raise SystemExit(1)
             else:
                 print(evidence("metadata-inspector", inspect(s, a.table)))
         finally:

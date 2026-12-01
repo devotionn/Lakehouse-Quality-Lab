@@ -126,9 +126,13 @@ def injected(entity: str, size: int, seed: int, fault: str | None) -> Iterator[R
         ("orders", "foreign_key"): ("trip_id", -1),
         ("trips", "time"): ("service_day", "2025-13-99"),
         ("trips", "late"): ("service_day", "2010-01-01"),
-        ("cdc_events", "out_of_order"): ("version", 0),
     }
-    for i, row in enumerate(records(entity, size, seed)):
+    stream = records(entity, size, seed)
+    if (entity, fault) == ("cdc_events", "out_of_order"):
+        first, second = next(stream), next(stream)
+        yield second
+        yield first
+    for i, row in enumerate(stream):
         if i == 0:
             if (entity, fault) == ("payments", "missing"):
                 continue

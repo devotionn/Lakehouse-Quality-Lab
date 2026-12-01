@@ -1,0 +1,8 @@
+{
+  "version": "mobility-quality-v1",
+  "cases": [
+    {"id":"case-01","input":{"rule":"amount_range","evidence":["row-7","rule-fare"],"dataset":"orders"},"labels":["invalid_fare"],"relevant":["row-7"],"tool":{"name":"inspect_samples","dataset":"orders"}},
+    {"id":"case-02","input":{"rule":"trip_fk","evidence":["row-3","fk-trip"],"dataset":"orders"},"labels":["missing_reference"],"relevant":["row-3"],"tool":{"name":"inspect_samples","dataset":"orders"}},
+    {"id":"case-03","input":{"rule":"delivery_seq","evidence":["offset-1","offset-2"],"dataset":"cdc_events"},"labels":["duplicate_delivery"],"relevant":["offset-1","offset-2"],"tool":{"name":"inspect_samples","dataset":"cdc_events"}}
+  ]
+}

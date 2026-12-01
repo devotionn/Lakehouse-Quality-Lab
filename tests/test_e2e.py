@@ -45,6 +45,19 @@ def test_persisted_business_path(spark):
     assert actual == expected
     if boundary() == 0:
         assert totals(spark) == expected
+        from pathlib import Path
+        from lakehouse_lab.quality import SparkQueries, evaluate, hash_reconciliation
+
+        results = evaluate(
+            SparkQueries(spark), Path("config/lakehouse-rules.yml"), Path("artifacts/quality")
+        )
+        assert all(r.status == "PASS" for r in results), [(r.rule_id, r.actual) for r in results]
+        query = hash_reconciliation(
+            "lab.ods.orders",
+            "lab.dwd.orders",
+            {"id": "long", "amount_cents": "long", "status": "string"},
+        )
+        assert not spark.sql(query).take(1)
     current = totals(spark)
     assert spark.sql("SELECT orders,paid_cents FROM lab.ads.operations").first().asDict() == {
         k: current[k] for k in ("orders", "paid_cents")

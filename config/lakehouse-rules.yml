@@ -1,0 +1,35 @@
+# Full-load baseline. Run before replay changes business state.
+rules:
+  - id: row_count
+    name: ODS and DWD count
+    dataset: dwd.orders
+    sql: SELECT a.n expected,b.n actual FROM (SELECT count(*) n FROM lab.ods.orders) a CROSS JOIN (SELECT count(*) n FROM lab.dwd.orders) b WHERE a.n<>b.n
+  - id: order_pk
+    name: Non-null unique DWD order key
+    dataset: dwd.orders
+    sql: SELECT id,count(*) n FROM lab.dwd.orders GROUP BY id HAVING id IS NULL OR count(*)<>1
+  - id: schema_money
+    name: BIGINT money
+    dataset: dwd.orders
+    sql: SELECT typeof(first(amount_cents)) actual FROM lab.dwd.orders HAVING typeof(first(amount_cents))<>'bigint'
+  - id: fields
+    name: Order-level amount reconciliation
+    dataset: dwd.orders
+    sql: SELECT coalesce(a.id,b.id) id,a.amount_cents expected,b.amount_cents actual FROM lab.ods.orders a FULL JOIN lab.dwd.orders b ON a.id=b.id WHERE a.id IS NULL OR b.id IS NULL OR NOT(a.amount_cents <=> b.amount_cents)
+  - id: partition_totals
+    name: City and day rollup
+    dataset: dws.city_day
+    sql: >
+      WITH a AS (SELECT city_id,service_day,count(*) orders,sum(paid_cents) paid FROM lab.dwd.orders GROUP BY city_id,service_day)
+      SELECT a.*,b.paid_cents actual FROM a FULL JOIN lab.dws.city_day b ON a.city_id <=> b.city_id AND a.service_day <=> b.service_day
+      WHERE NOT(a.orders <=> b.orders) OR NOT(a.paid <=> b.paid_cents)
+  - id: distribution
+    name: Status frequencies
+    dataset: dwd.orders
+    sql: >
+      WITH a AS (SELECT status,count(*) n FROM lab.ods.orders GROUP BY status),b AS (SELECT status,count(*) n FROM lab.dwd.orders GROUP BY status)
+      SELECT a.status,a.n expected,b.n actual FROM a FULL JOIN b ON a.status <=> b.status WHERE NOT(a.n <=> b.n)
+  - id: business
+    name: Payment matches recognized revenue
+    dataset: dwd.orders
+    sql: SELECT o.id,o.paid_cents,p.paid_cents expected FROM lab.dwd.orders o LEFT JOIN lab.ods.payments p ON o.id=p.order_id WHERE NOT(o.paid_cents <=> p.paid_cents)

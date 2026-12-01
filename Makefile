@@ -30,7 +30,7 @@ test:
 iceberg:
 	LAB_BACKEND=files $(PT) -m iceberg --alluredir=artifacts/allure-results
 integration: seed ingest smoke
-	LAB_BACKEND=mysql-minio $(PT) tests/test_iceberg.py tests/test_e2e.py --alluredir=artifacts/allure-results --junitxml=artifacts/integration.xml
+	LAB_BACKEND=mysql-minio $(PT) tests/test_iceberg.py tests/test_transactions.py tests/test_e2e.py --alluredir=artifacts/allure-results --junitxml=artifacts/integration.xml
 report:
 	allure generate artifacts/allure-results --clean -o artifacts/allure-report
 lint:

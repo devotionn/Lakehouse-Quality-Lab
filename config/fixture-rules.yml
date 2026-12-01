@@ -1,0 +1,13 @@
+rules:
+  - {id: primary_key, name: Non-null unique order key, dataset: orders, sql: 'SELECT id,count(*) n FROM orders GROUP BY id HAVING id IS NULL OR count(*)>1'}
+  - {id: null_status, name: Required status, dataset: orders, sql: 'SELECT id FROM orders WHERE status IS NULL'}
+  - {id: amount_range, name: Nonnegative fare, dataset: orders, sql: 'SELECT id,amount_cents FROM orders WHERE amount_cents<0'}
+  - {id: enum, name: Known status, dataset: orders, sql: "SELECT id,status FROM orders WHERE status NOT IN ('paid','cancelled')"}
+  - {id: clean_label, name: Trimmed label, dataset: orders, sql: 'SELECT id,status FROM orders WHERE trim(status)<>status'}
+  - {id: calendar, name: Parseable service day, dataset: trips, sql: 'SELECT id,service_day FROM trips WHERE date(service_day) IS NULL'}
+  - {id: event_version, name: Delivery offset follows arrival order, dataset: cdc_events, sql: 'SELECT seq FROM (SELECT seq,lag(seq) OVER (ORDER BY rowid) previous FROM cdc_events) t WHERE seq<previous'}
+  - {id: freshness, name: Within frozen January 2025 fixture window, dataset: trips, sql: "SELECT id,service_day FROM trips WHERE service_day<'2025-01-01'"}
+  - {id: type, name: Integer minor units in raw staging, dataset: orders, sql: "SELECT id FROM orders WHERE typeof(amount_cents)<>'integer'"}
+  - {id: payment_presence, name: Payment per order, dataset: payments, sql: 'SELECT o.id FROM orders o LEFT JOIN payments p ON p.order_id=o.id WHERE p.id IS NULL'}
+  - {id: trip_fk, name: Order references a trip, dataset: orders, sql: 'SELECT o.id FROM orders o LEFT JOIN trips t ON o.trip_id=t.id WHERE t.id IS NULL'}
+  - {id: delivery_seq, name: Unique delivery offset, dataset: cdc_events, sql: 'SELECT seq FROM cdc_events GROUP BY seq HAVING count(*)>1'}

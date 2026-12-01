@@ -69,6 +69,10 @@ def seed(size: int, seed_value: int) -> None:
     obj = storage()
     if not obj.bucket_exists("warehouse"):
         obj.make_bucket("warehouse")
+    seed_mysql(size, seed_value)
+
+
+def seed_mysql(size: int, seed_value: int) -> None:
     with writer_lock() as conn, conn.cursor() as cur:
         for name, ddl in ENTITIES.items():
             cur.execute(f"CREATE TABLE IF NOT EXISTS {name} ({ddl}) ENGINE=InnoDB")
@@ -154,7 +158,9 @@ def jdbc_url() -> str:
 def jdbc_table(spark: Any, name: str) -> Any:
     if name not in ENTITIES:
         raise ValueError(name)
-    return spark.read.jdbc(
+    from pyspark.sql import functions as F
+
+    source = spark.read.jdbc(
         jdbc_url(),
         name,
         properties={
@@ -164,6 +170,18 @@ def jdbc_table(spark: Any, name: str) -> Any:
             "fetchsize": "1000",
             "useCursorFetch": "true",
         },
+    )
+
+    # Project MySQL bounded string columns to unbounded Iceberg STRING.
+    # concat preserves NULL, trailing spaces and Unicode, while removing JDBC's
+    # source-only __CHAR_VARCHAR_TYPE_STRING metadata from the projected field.
+    return source.select(
+        *[
+            F.concat(F.col(f.name), F.lit("")).alias(f.name)
+            if "__CHAR_VARCHAR_TYPE_STRING" in f.metadata
+            else F.col(f.name)
+            for f in source.schema.fields
+        ]
     )
 
 
