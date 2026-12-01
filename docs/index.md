@@ -24,3 +24,5 @@
 | 20 术语与参考资料 | [术语表](glossary.zh-CN.md) · [版本矩阵](compatibility-matrix.md) |
 
 维护者：[贡献指南](../CONTRIBUTING.md) · [安全说明](../SECURITY.md) · [中文文档规范](documentation-standards.zh-CN.md)
+
+专题图示：[工程图示](engineering-diagrams.zh-CN.md) · [语言审计清单](language-audit.zh-CN.md)
