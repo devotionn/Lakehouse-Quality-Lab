@@ -1,4 +1,4 @@
-"""Fetch versioned JVM artifacts and validate their pinned content before use."""
+"""获取固定版本的 JVM 产物，并在使用前校验固定内容摘要。"""
 
 import hashlib
 import json

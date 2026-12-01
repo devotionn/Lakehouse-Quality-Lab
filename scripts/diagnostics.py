@@ -1,4 +1,4 @@
-"""Collect last service log lines on a failing isolated CI run; redact lab secrets."""
+"""采集隔离 CI 失败时服务日志末尾内容，并遮盖实验凭据。"""
 
 import os
 from pathlib import Path
