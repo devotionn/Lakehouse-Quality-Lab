@@ -1,4 +1,4 @@
-"""Tests for preconditions where accepting invalid data could mutate the lake."""
+"""验证无效数据可能修改湖表时的前置条件：拒绝非法输入并显式报告规则错误。"""
 
 import sqlite3
 import pytest

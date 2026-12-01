@@ -1,4 +1,4 @@
-"""Real CLI job runner through the HTTP contract on the persistence stack."""
+"""在真实持久化环境中通过 HTTP 契约执行 CLI 任务，验证实际发布、查询、重放与超时恢复。"""
 
 from contextlib import contextmanager
 import os

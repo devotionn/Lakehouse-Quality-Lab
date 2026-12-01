@@ -1,4 +1,4 @@
-"""Run a real master/two-worker cluster. Interrupt only its owned containers."""
+"""运行真实 Master/双 Worker 集群；仅中断实验所属容器并核对恢复结果。"""
 
 import json
 import os
@@ -54,7 +54,7 @@ def owned_worker(service):
 
 
 def kill_executor(service):
-    # Enumerate only the single Spark executor process in the owned worker container.
+    # 仅枚举所属 Worker 容器内的单个 Spark Executor 进程。
     p = compose("exec", "-T", service, "ps", "-eo", "pid,comm,args")
     pids = [
         int(line.split()[0])
@@ -149,9 +149,9 @@ def test_distributed_reliability(case):
             if case == "executor":
                 pid = kill_executor("spark-worker-a")
             elif case == "shuffle-fetch":
-                # A single map partition ran on A in this dedicated Spark application.
-                # Temporarily misplace only its generated shuffle index, without
-                # touching warehouse files, other containers or the host filesystem.
+                # 独立 Spark 应用的单个 Map 分区在 A 上运行。
+                # 只临时移动本应用生成的 Shuffle index，
+                # 不接触仓库文件、其他容器或宿主机文件系统。
                 marker = next(directory.glob("map-spark-worker-a-*"))
                 local_dir = marker.read_text().split(",")[0]
                 assert PurePosixPath(local_dir).is_relative_to("/tmp/lql-shuffle")
@@ -223,7 +223,7 @@ def test_distributed_reliability(case):
     if case.startswith("shuffle"):
         fetch_failed = any(x.get("Reason") == "FetchFailed" for x in reasons)
         maps = result["maps"]
-        # Lost map output may be proactively recomputed, instead of causing a failed fetch.
+        # 丢失的 Map 输出可能被主动重算，而不一定触发拉取失败。
         assert len(maps) > 2 or fetch_failed, maps
         if case == "shuffle-fetch":
             assert fetch_failed, "The missing index did not produce an actual FetchFailed event"

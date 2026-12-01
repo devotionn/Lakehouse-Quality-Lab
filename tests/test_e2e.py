@@ -31,7 +31,7 @@ def test_persisted_business_path(spark):
     assert os.environ.get("LAB_BACKEND") == "mysql-minio"
     n, seed = int(os.environ["LAB_SIZE"]), int(os.environ["LAB_SEED"])
     expected = golden(n, seed)
-    # Immutable source layer can be tested again after a replay.
+    # 不可变源数据层在重放后仍可再次进行对账。
     actual = (
         spark.sql(
             "SELECT count(*) orders,sum(amount_cents) gross_cents,sum(CASE WHEN status='paid' THEN amount_cents ELSE 0 END) paid_cents FROM lab.ods.orders"
