@@ -94,6 +94,10 @@ def exercise(service: str) -> None:
         finally:
             start = time.monotonic()
             compose("up", "-d", "--wait", "--wait-timeout", "120", service)
+        # Reopen the catalog pool after its database connections were invalidated.
+        if service == "mysql":
+            s.stop()
+            s = spark_session()
         after = reconcile(s)
         record = {
             "service": service,

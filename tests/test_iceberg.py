@@ -125,3 +125,56 @@ def test_concurrent_append(spark, iceberg_table):
     spark.sql(f"REFRESH TABLE {t}")
     assert rows(spark, t) == [(1, 1), (2, 2)]
     evidence("concurrent-" + uuid4().hex, inspect(spark, t))
+
+
+def test_planned_files_follow_partition_filter(spark, iceberg_table):
+    t = iceberg_table
+    spark.sql(
+        f"CREATE TABLE {t} (id BIGINT,amount INT) USING iceberg PARTITIONED BY (bucket(8,id))"
+    )
+    spark.sql(f"INSERT INTO {t} SELECT id,cast(id as int) FROM range(128)")
+    table = spark._jvm.org.apache.iceberg.spark.Spark3Util.loadIcebergTable(spark._jsparkSession, t)
+    expr = spark._jvm.org.apache.iceberg.expressions.Expressions
+
+    def count(scan):
+        files = scan.planFiles()
+        try:
+            i = files.iterator()
+            n = 0
+            while i.hasNext():
+                i.next()
+                n += 1
+            return n
+        finally:
+            files.close()
+
+    full = count(table.newScan())
+    selected = count(table.newScan().filter(expr.equal("id", 42)))
+    assert 0 < selected < full
+    assert spark.sql(f"SELECT amount FROM {t} WHERE id=42").first()[0] == 42
+    evidence(
+        "pruning-" + uuid4().hex,
+        {
+            "unfiltered_planned_files": full,
+            "filtered_planned_files": selected,
+            "predicate": "id = 42",
+        },
+    )
+
+
+def test_normalized_hash_drilldown(spark, iceberg_table):
+    from lakehouse_lab.quality import spark_digest
+
+    fields = {"s": "string", "v": "decimal", "ts": "timestamp", "i": "long"}
+    h = spark_digest(fields)
+    assert h == spark_digest(dict(reversed(list(fields.items()))))
+
+    def digest(s, v, ts, i):
+        return spark.sql(
+            f"SELECT {h} h FROM (SELECT {s} s,{v} v,TIMESTAMP '{ts}' ts,{i} i)"
+        ).first()[0]
+
+    x = digest("' xyz '", "1.20", "2025-01-01T01:00:00+01:00", "NULL")
+    assert x == digest("'xyz'", "1.2000", "2025-01-01T00:00:00Z", "NULL")
+    assert x != digest("'xyz'", "1.2001", "2025-01-01T00:00:00Z", "NULL")
+    assert x != digest("'xyz'", "1.2000", "2025-01-01T00:00:00Z", "0")
