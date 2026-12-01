@@ -9,7 +9,7 @@ import time
 
 import httpx
 import pytest
-from lakehouse_lab.runtime import ROOT, evidence
+from lakehouse_lab.runtime import ROOT, db, evidence
 from lakehouse_lab.sdk import LabClient
 
 pytestmark = [pytest.mark.integration, pytest.mark.e2e]
@@ -73,10 +73,17 @@ def server(tmp_path):
 
 
 def test_real_job_runner(tmp_path):
+    with db() as conn, conn.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM checkpoint")
+        assert cursor.fetchone()[0] == 0, "API acceptance requires freshly seeded volumes"
     with server(tmp_path) as base, LabClient(base, "integration-admin") as a:
         ingest = a.submit("ingest", key="ingest")
         assert a.wait(ingest["id"])["state"] == "succeeded"
         assert a.submit("ingest", key="ingest")["id"] == ingest["id"]
+        full_load = a.report(ingest["id"], "full-load.json")
+        assert full_load["watermark"] == 0
+        initial = a.report(ingest["id"], "manifest-1-0.json")
+        assert initial["watermark"] == 0 and len(initial["snapshots"]) == 14
         snapshot = a.submit("snapshot", table="lab.ods.orders", key="snapshot")
         done = a.wait(snapshot["id"])
         assert done["state"] == "succeeded"
@@ -100,6 +107,22 @@ def test_real_job_runner(tmp_path):
             with pytest.raises(httpx.HTTPStatusError) as exc:
                 reader.submit("ingest")
             assert exc.value.response.status_code == 403
+        first_replay = a.submit("replay", key="delete-batch", high=4)
+        assert a.wait(first_replay["id"])["state"] == "succeeded"
+        deleted = a.report(first_replay["id"], "manifest-1-4.json")
+        assert deleted["watermark"] == 4
+        second_replay = a.submit("replay", key="final-batch", high=6)
+        assert a.wait(second_replay["id"])["state"] == "succeeded"
+        final = a.report(second_replay["id"], "manifest-1-6.json")
+        assert final["watermark"] == 6
+        assert (
+            final["snapshots"]["lab.ads.operations"] != deleted["snapshots"]["lab.ads.operations"]
+        )
+        assert a.submit("replay", key="final-batch", high=6)["id"] == second_replay["id"]
+        report_job = a.submit("snapshot", table="lab.ads.operations", key="ads-snapshot")
+        assert a.wait(report_job["id"])["state"] == "succeeded"
+        report = a.report(report_job["id"], "metadata-inspector.json")
+        assert report["current_snapshot"] == final["snapshots"]["lab.ads.operations"]
         evidence(
             "api-live",
             {
@@ -110,5 +133,8 @@ def test_real_job_runner(tmp_path):
                 "snapshot_id": meta["current_snapshot"],
                 "timeout": a.status(timed["id"]),
                 "transport": "loopback TCP / Uvicorn",
+                "real_full_load": full_load,
+                "first_replay_manifest": deleted,
+                "second_replay_manifest": final,
             },
         )

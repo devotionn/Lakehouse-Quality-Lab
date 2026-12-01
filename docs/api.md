@@ -45,6 +45,7 @@ with LabClient("http://127.0.0.1:18080", os.environ["LAB_API_ADMIN_TOKEN"]) as c
         print(client.report(job["id"], "metadata-inspector.json"))
 ```
 
-Use `PYTHONPATH=src uv run --env-file .env python`. `make api-test` proves
-real TCP/Uvicorn, SDK and Spark CLI. Distributed scheduling, TLS termination
+Use `PYTHONPATH=src uv run --env-file .env python`. `make api-test` requires
+fresh seeded volumes (make up seed before any ingest) and proves real TCP/Uvicorn,
+SDK, actual initial ingestion, incremental replay and snapshots. Distributed scheduling, TLS termination
 and production multi-tenant authorization remain Planned.
