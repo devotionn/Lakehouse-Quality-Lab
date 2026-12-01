@@ -1,4 +1,4 @@
-"""Single-process local administration API with durable job state and fixed operations."""
+"""单进程本地管理 API，提供持久化任务状态与固定操作集合。"""
 
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -64,7 +64,7 @@ def run_cli(request: JobRequest, directory: Path) -> State:
         try:
             return "succeeded" if process.wait(timeout=request.timeout) == 0 else "failed"
         except subprocess.TimeoutExpired:
-            # The process group consists of this job's Python and Spark children.
+            # 进程组包含本任务所属的 Python 与 Spark 子进程。
             try:
                 os.killpg(process.pid, signal.SIGTERM)
             except ProcessLookupError:
@@ -175,8 +175,8 @@ def create_app(root: Path, tokens: dict[str, str], runner: Runner = run_cli) -> 
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        # The API is intentionally single-process. The lock prevents two supervisors
-        # from independently recovering and dispatching the same durable queue.
+        # API 刻意限制为单进程；文件锁防止两个监督者
+        # 分别恢复并分派同一个持久化任务队列。
         import fcntl
 
         with (store.root / "supervisor.lock").open("a") as lock:
@@ -246,7 +246,7 @@ def create_app(root: Path, tokens: dict[str, str], runner: Runner = run_cli) -> 
         target = (directory / name).resolve()
         if not target.is_relative_to(directory) or target.stat().st_size > 8 * 1024 * 1024:
             raise HTTPException(413, "Report unavailable")
-        # Only explicitly produced JSON artifacts are available, never raw service logs.
+        # 仅暴露明确生成的 JSON 产物，不暴露原始服务日志。
         return json.loads(target.read_text())
 
     return app

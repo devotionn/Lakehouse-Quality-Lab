@@ -1,4 +1,4 @@
-"""Offline, evidence-grounded triage benchmark. Real predictions are separately attributed."""
+"""离线故障诊断评测，以真实证据为依据；真实模型预测单独记录来源。"""
 
 import argparse
 import hashlib
@@ -58,8 +58,8 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
         elapsed = time.perf_counter() - started if predictions is None else None
         ok = isinstance(p, dict) and valid(p)
         if ok and "root_cause" in case:
-            # Observed-report v1 has a stricter structured contract than the
-            # original golden fixture. Old fixture predictions remain readable.
+            # 实测报告 v1 的结构化契约比原始 Gold 样本更严格，
+            # 旧样本的预测仍然可读取。
             allowed = {"invalid_fare", "missing_reference", "duplicate_delivery"}
             ok = (
                 set(p) == {"labels", "root_cause", "citations", "ranking", "tool", "suggestion"}

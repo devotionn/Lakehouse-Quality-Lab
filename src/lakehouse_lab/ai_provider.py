@@ -1,4 +1,4 @@
-"""Configurable chat-completions evaluator for synthetic, actually executed DQ reports."""
+"""可配置的 Chat Completions 评测器，输入为真实执行的合成数据质量报告。"""
 
 import argparse
 from decimal import Decimal
@@ -218,7 +218,7 @@ def evaluate_provider(
         row.update(timings[row["id"]])
         source = inputs[row["id"]]
         prediction = row["prediction"]
-        # Only dispatch an approved read-only inspection of this fixture.
+        # 只分派该样本已批准的只读检查。
         tool = prediction.get("tool") if isinstance(prediction, dict) else None
         if tool == {"name": "inspect_samples", "dataset": source["dataset"]}:
             row["tool_execution"] = {

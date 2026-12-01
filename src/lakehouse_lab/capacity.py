@@ -1,4 +1,4 @@
-"""Measure the actual JDBC ingestion and replay path on a fresh synthetic population."""
+"""在全新合成数据集上测量实际 JDBC 入湖与重放链路。"""
 
 import os
 import time
@@ -15,7 +15,7 @@ from .publication import read_manifest
 def execute(n: int, seed_value: int, rounds: int = 3) -> dict:
     if n < 1 or rounds < 2:
         raise ValueError("positive scale and at least two query rounds")
-    # This benchmark measures full ingestion, never a successful no-op.
+    # 本基准测量真实全量入湖，不计入成功的空操作。
     observations: list[dict[str, Any]] = []
 
     def timed(label, fn, rows=None):

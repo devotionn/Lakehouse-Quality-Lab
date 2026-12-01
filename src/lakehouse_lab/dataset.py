@@ -1,4 +1,4 @@
-"""Synthetic mobility workload. Rows are addressable by key, independent of batch size."""
+"""合成出行业务负载；每行可按键定位，不依赖批次大小。"""
 
 import csv
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 Row = dict[str, Any]
-# MySQL source schema. Times are UTC and money is integer cents.
+# MySQL 源表结构：时间使用 UTC，金额使用整数分。
 ENTITIES = {
     "cities": "id BIGINT PRIMARY KEY, name VARCHAR(40)",
     "users": "id BIGINT PRIMARY KEY, city_id BIGINT",
@@ -47,7 +47,7 @@ def amount(i: int, seed: int) -> int:
 
 def golden(size: int, seed: int) -> dict[str, int]:
     _validate(size, seed)
-    # Independent reduction over business keys. No reuse of SQL or generated rows.
+    # 按业务键独立归约，不复用 SQL 或已生成的数据行。
     gross = sum(101 + (13 * k + seed) % 10000 for k in range(1, size + 1))
     cancelled = sum(101 + (13 * k + seed) % 10000 for k in range(7, size + 1, 7))
     return {"orders": size, "gross_cents": gross, "paid_cents": gross - cancelled}
@@ -58,7 +58,7 @@ def records(entity: str, size: int, seed: int) -> Iterator[Row]:
     if entity not in ENTITIES:
         raise ValueError(entity)
     if entity == "cdc_events":
-        # Two deliveries of version 2, stale version 1, delete, reinsert, append.
+        # 两次投递版本 2，再投递过期版本 1、删除、重建和新增事件。
         for seq, (key, version, op, eid) in enumerate(
             [
                 (1, 2, "U", 1),
