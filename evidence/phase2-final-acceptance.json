@@ -1,0 +1,585 @@
+{
+  "code_commit": "6fc544d4259a53c69ac818c88e187471b51f13e2",
+  "runs": {
+    "core": 46717768371,
+    "phase2": 46717768752,
+    "capacity": 46717768738
+  },
+  "workflow_conclusions": {
+    "core": "success",
+    "phase2": "success",
+    "capacity": "success"
+  },
+  "junit": [
+    {
+      "job": "persistence-results-arm64",
+      "artifact_id": 15526606778,
+      "path": "integration.xml",
+      "retained_path": "junit/persistence-results-arm64.xml",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "persistence-results-amd64",
+      "artifact_id": 15524752796,
+      "path": "integration.xml",
+      "retained_path": "junit/persistence-results-amd64.xml",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "fast-results",
+      "artifact_id": 15524691893,
+      "path": "unit.xml",
+      "retained_path": "junit/fast-results.xml",
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "phase2-api-test",
+      "artifact_id": 15527040314,
+      "path": "api-live.xml",
+      "retained_path": "junit/phase2-api-test.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "phase2-kyuubi",
+      "artifact_id": 15526126813,
+      "path": "kyuubi/junit.xml",
+      "retained_path": "junit/phase2-kyuubi.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "phase2-doris",
+      "artifact_id": 15526126684,
+      "path": "doris/junit.xml",
+      "retained_path": "junit/phase2-doris.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "phase2-live-cdc",
+      "artifact_id": 15525786779,
+      "path": "live-cdc.xml",
+      "retained_path": "junit/phase2-live-cdc.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "phase2-distributed",
+      "artifact_id": 15524882429,
+      "path": "distributed/junit.xml",
+      "retained_path": "junit/phase2-distributed.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "job": "phase2-governance",
+      "artifact_id": 15524742157,
+      "path": "governance/junit.xml",
+      "retained_path": "junit/phase2-governance.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15526606778,
+      "name": "persistence-results-arm64",
+      "digest": "sha256:63a91aa86c7fce1a4081c7bd9d941748532df8cee4f6d3db67a18d6411106b3b",
+      "size": 1068058,
+      "run": 46717768371,
+      "job_id": 142894761469
+    },
+    {
+      "id": 15524752796,
+      "name": "persistence-results-amd64",
+      "digest": "sha256:2a9027e5b519beeb493d1910b1969d7482019f51a472af5ebc1348b987fc885f",
+      "size": 1091045,
+      "run": 46717768371,
+      "job_id": 142894761390
+    },
+    {
+      "id": 15524691893,
+      "name": "fast-results",
+      "digest": "sha256:b73e58c9f4009646b21968d06375f033c9f5e3327779e3197992a26e763c6da0",
+      "size": 41486,
+      "run": 46717768371,
+      "job_id": 142894482104
+    },
+    {
+      "id": 15527040314,
+      "name": "phase2-api-test",
+      "digest": "sha256:2151ff25354bcdd7395638c1fa2514ad9c73ea4e4aa1f669610a2742422573e8",
+      "size": 1011191,
+      "run": 46717768752,
+      "job_id": 142894617458
+    },
+    {
+      "id": 15526126813,
+      "name": "phase2-kyuubi",
+      "digest": "sha256:436e49a3d779eb9ee764b52534456ac995b31f72c043f5c69a0435ba2f23cae0",
+      "size": 1012091,
+      "run": 46717768752,
+      "job_id": 142894617492
+    },
+    {
+      "id": 15526126684,
+      "name": "phase2-doris",
+      "digest": "sha256:afc00288f5daffd64d7b1e40d603683623d22242f5886ec762132dfecdd432f8",
+      "size": 1017020,
+      "run": 46717768752,
+      "job_id": 142894617761
+    },
+    {
+      "id": 15525786779,
+      "name": "phase2-live-cdc",
+      "digest": "sha256:ef532f438ab734ccf473de8e9218ccb36b41254105893b24ab890f54836d412d",
+      "size": 1014670,
+      "run": 46717768752,
+      "job_id": 142894617406
+    },
+    {
+      "id": 15524882429,
+      "name": "phase2-distributed",
+      "digest": "sha256:f74ca34520e5ecf9d7faebf5655320352820ffe99c4be67b266afdd7b5581b39",
+      "size": 1341899,
+      "run": 46717768752,
+      "job_id": 142894617473
+    },
+    {
+      "id": 15524742157,
+      "name": "phase2-governance",
+      "digest": "sha256:2a01b8699fa814e6a0156bd4551716dc8c9b2b9cd2d1b88c04185726aa012903",
+      "size": 1010363,
+      "run": 46717768752,
+      "job_id": 142894617583
+    },
+    {
+      "id": 15526526895,
+      "name": "capacity-1000000",
+      "digest": "sha256:b0e1c6ff28667df1d45d50f48e8cd32d7e85180931735027181799e97f50ef2a",
+      "size": 302660,
+      "run": 46717768738,
+      "job_id": 142894637950
+    },
+    {
+      "id": 15525367013,
+      "name": "capacity-100000",
+      "digest": "sha256:e8d1b683c4caed4d0cd80aa130213d99ca8fcc327b77f059414d88d3fbe58446",
+      "size": 301232,
+      "run": 46717768738,
+      "job_id": 142894637814
+    },
+    {
+      "id": 15524992318,
+      "name": "capacity-10000",
+      "digest": "sha256:c7eda559ab93819e5cbc04911d0533a66587a32a01217958f156d3219e5c661b",
+      "size": 301135,
+      "run": 46717768738,
+      "job_id": 142894637999
+    }
+  ],
+  "capacity": [
+    {
+      "rows": 1000000,
+      "artifact_id": 15526526895,
+      "evidence": "capacity-final-1000000.json",
+      "after": {
+        "orders": 1000001,
+        "gross_cents": 5100501684,
+        "paid_cents": 4371851705
+      },
+      "raw": [
+        {
+          "operation": "seed_mysql",
+          "seconds": 32.12173167,
+          "rows_per_second": 31131.571929976213
+        },
+        {
+          "operation": "actual_full_jdbc_ingestion",
+          "seconds": 17.583744129000024,
+          "rows_per_second": 56870.70925644033
+        },
+        {
+          "operation": "first_query",
+          "seconds": 0.1694617610000364,
+          "rows_per_second": null
+        },
+        {
+          "operation": "repeat_query",
+          "seconds": 0.10000587200005384,
+          "rows_per_second": null
+        },
+        {
+          "operation": "repeat_query",
+          "seconds": 0.11253600499998129,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.8718256930000052,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 1.066096832000028,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.6293738050000002,
+          "rows_per_second": null
+        },
+        {
+          "operation": "mock_cdc_replay",
+          "seconds": 5.169466001000046,
+          "rows_per_second": 1.1606614684842274
+        }
+      ]
+    },
+    {
+      "rows": 100000,
+      "artifact_id": 15525367013,
+      "evidence": "capacity-final-100000.json",
+      "after": {
+        "orders": 100001,
+        "gross_cents": 510051684,
+        "paid_cents": 437193199
+      },
+      "raw": [
+        {
+          "operation": "seed_mysql",
+          "seconds": 4.7452618870000265,
+          "rows_per_second": 21073.652494071386
+        },
+        {
+          "operation": "actual_full_jdbc_ingestion",
+          "seconds": 11.67339499100001,
+          "rows_per_second": 8566.488161935607
+        },
+        {
+          "operation": "first_query",
+          "seconds": 0.16198933199999033,
+          "rows_per_second": null
+        },
+        {
+          "operation": "repeat_query",
+          "seconds": 0.1267961289999846,
+          "rows_per_second": null
+        },
+        {
+          "operation": "repeat_query",
+          "seconds": 0.08875699699999018,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.4967269350000265,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.24425986200000693,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.26259525399999006,
+          "rows_per_second": null
+        },
+        {
+          "operation": "mock_cdc_replay",
+          "seconds": 3.4595770610000045,
+          "rows_per_second": 1.7343160433216875
+        }
+      ]
+    },
+    {
+      "rows": 10000,
+      "artifact_id": 15524992318,
+      "evidence": "capacity-final-10000.json",
+      "after": {
+        "orders": 10001,
+        "gross_cents": 51006684,
+        "paid_cents": 43724614
+      },
+      "raw": [
+        {
+          "operation": "seed_mysql",
+          "seconds": 0.4101384889999906,
+          "rows_per_second": 24382.008195286027
+        },
+        {
+          "operation": "actual_full_jdbc_ingestion",
+          "seconds": 8.230136817999977,
+          "rows_per_second": 1215.0466293742759
+        },
+        {
+          "operation": "first_query",
+          "seconds": 0.10672604100000171,
+          "rows_per_second": null
+        },
+        {
+          "operation": "repeat_query",
+          "seconds": 0.10908348200001683,
+          "rows_per_second": null
+        },
+        {
+          "operation": "repeat_query",
+          "seconds": 0.11784963700000617,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.2554172739999956,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.15733519599999113,
+          "rows_per_second": null
+        },
+        {
+          "operation": "three_table_join",
+          "seconds": 0.24020998799997528,
+          "rows_per_second": null
+        },
+        {
+          "operation": "mock_cdc_replay",
+          "seconds": 2.810132920000001,
+          "rows_per_second": 2.1351303197430243
+        }
+      ]
+    }
+  ],
+  "local_ai": {
+    "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+    "evidence": [
+      "ai-real-v1.json",
+      "ai-real-v2.json"
+    ],
+    "semantic_gate": "failed"
+  },
+  "source": "Parsed downloaded GitHub artifacts; each ZIP SHA-256 matches GitHub artifact digest.",
+  "core_outages": [
+    {
+      "service": "minio",
+      "observed_outage": "MaxRetryError",
+      "before": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 447492474377058345
+      },
+      "after": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 447492474377058345
+      },
+      "recovery_seconds": 5.988729431999957
+    },
+    {
+      "service": "mysql",
+      "observed_outage": "OperationalError",
+      "before": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 447492474377058345
+      },
+      "after": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 447492474377058345
+      },
+      "recovery_seconds": 6.403333817999965
+    }
+  ],
+  "api_real_publication": {
+    "ingest": {
+      "id": "179622fb209f4943bdf9063c4cf4f09f",
+      "request": {
+        "operation": "ingest",
+        "high": null,
+        "table": null,
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": null,
+      "created": 1796150716.4113457,
+      "updated": 1796150736.5516498
+    },
+    "snapshot": {
+      "id": "35601eff22f6452798e3991510000e13",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": null,
+      "created": 1796150736.7279942,
+      "updated": 1796150746.075115
+    },
+    "rules": {
+      "row_count": "PASS",
+      "order_pk": "PASS",
+      "schema_money": "PASS",
+      "fields": "PASS",
+      "partition_totals": "PASS",
+      "distribution": "PASS",
+      "business": "PASS"
+    },
+    "retry": {
+      "id": "ad09f1a077df4089875ae5625f79c973",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": "35601eff22f6452798e3991510000e13",
+      "created": 1796150759.6105363,
+      "updated": 1796150769.4629512
+    },
+    "snapshot_id": 628052599601370558,
+    "timeout": {
+      "id": "4b8e52ba36e449f284a9f166f0c6ccce",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 1
+      },
+      "state": "timed_out",
+      "parent_id": null,
+      "created": 1796150769.5205631,
+      "updated": 1796150770.533062
+    },
+    "transport": "loopback TCP / Uvicorn",
+    "real_full_load": {
+      "run_id": "0b57deab-15fb-4c96-9710-0a1bad2c0a12",
+      "tables": [
+        "cities",
+        "users",
+        "drivers",
+        "vehicles",
+        "trips",
+        "orders",
+        "payments",
+        "gps_events",
+        "cdc_events"
+      ],
+      "watermark": 0
+    },
+    "first_replay_manifest": {
+      "format": 1,
+      "slot": 1,
+      "watermark": 4,
+      "snapshots": {
+        "lab.ods.cities": 8265346717854076755,
+        "lab.ods.users": 7766821736698167448,
+        "lab.ods.drivers": 278294337610613237,
+        "lab.ods.vehicles": 2966507360737432838,
+        "lab.ods.trips": 5022667124784692842,
+        "lab.ods.orders": 628052599601370558,
+        "lab.ods.payments": 7924997424634117955,
+        "lab.ods.gps_events": 1009933958646013125,
+        "lab.ods.cdc_events": 520221645761177916,
+        "lab.dwd.order_state": 6482875429504609269,
+        "lab.dwd.orders": 5038620425999673752,
+        "lab.dws.city_day": 2020427764436099262,
+        "lab.dws.driver_day": 320378284699019475,
+        "lab.ads.operations": 4111981479653294529
+      }
+    },
+    "second_replay_manifest": {
+      "format": 1,
+      "slot": 1,
+      "watermark": 6,
+      "snapshots": {
+        "lab.ods.cities": 8265346717854076755,
+        "lab.ods.users": 7766821736698167448,
+        "lab.ods.drivers": 278294337610613237,
+        "lab.ods.vehicles": 2966507360737432838,
+        "lab.ods.trips": 5022667124784692842,
+        "lab.ods.orders": 628052599601370558,
+        "lab.ods.payments": 7924997424634117955,
+        "lab.ods.gps_events": 1009933958646013125,
+        "lab.ods.cdc_events": 8237147250277794369,
+        "lab.dwd.order_state": 7912385418536378482,
+        "lab.dwd.orders": 1237307812644513266,
+        "lab.dws.city_day": 8521126984162272210,
+        "lab.dws.driver_day": 4519213253729993361,
+        "lab.ads.operations": 7806403808467886007
+      }
+    }
+  },
+  "actual_fetch_failed": {
+    "scenario": "shuffle-fetch",
+    "executor_pid": null,
+    "removed": [],
+    "result": {
+      "before": 199990000,
+      "after": 199990000,
+      "maps": [
+        "map-spark-worker-a-1-1",
+        "map-spark-worker-a-1-6",
+        "map-spark-worker-b-0-0"
+      ],
+      "rows": {
+        "n": 20000,
+        "total": 199990000,
+        "keys": 20000
+      },
+      "master": "spark://spark-master:7077",
+      "application_id": "app-20261201184739-0003",
+      "case": "shuffle-fetch",
+      "stage_retries": [
+        {
+          "stage_id": 2,
+          "attempt": 1
+        },
+        {
+          "stage_id": 3,
+          "attempt": 1
+        }
+      ],
+      "fetch_failed": true,
+      "map_execution_count": 3
+    },
+    "backend": "standalone",
+    "event_log": "artifacts/distributed/shuffle-fetch-eacb3e0e5b/events"
+  },
+  "pytest_unique_passed": 62,
+  "count_basis": "34 fast + 12 AMD64 integration + 5 Paimon from CI log + 11 phase2; smoke was also executed separately and ARM64 repeats 12."
+}

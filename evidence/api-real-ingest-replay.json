@@ -1,0 +1,131 @@
+{
+  "source": {
+    "run_id": 46716873648,
+    "job_id": 142891397058,
+    "artifact_id": 15526261227,
+    "commit": "f596faf3ca31142e860fe3bd6bec12d5379647b2",
+    "original_file": "api-live.json"
+  },
+  "observation": {
+    "ingest": {
+      "id": "a514604d753e43f19a67b1795c7ca759",
+      "request": {
+        "operation": "ingest",
+        "high": null,
+        "table": null,
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": null,
+      "created": 1796150490.7731705,
+      "updated": 1796150513.6707253
+    },
+    "snapshot": {
+      "id": "faee04970fdf439988fb83db722c8029",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": null,
+      "created": 1796150513.869864,
+      "updated": 1796150523.1204677
+    },
+    "rules": {
+      "row_count": "PASS",
+      "order_pk": "PASS",
+      "schema_money": "PASS",
+      "fields": "PASS",
+      "partition_totals": "PASS",
+      "distribution": "PASS",
+      "business": "PASS"
+    },
+    "retry": {
+      "id": "0a72a259119248bd81ac4a0dac419ddd",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": "faee04970fdf439988fb83db722c8029",
+      "created": 1796150536.2386444,
+      "updated": 1796150545.534488
+    },
+    "snapshot_id": 4910583969247607371,
+    "timeout": {
+      "id": "c787c1b9d55a4783b1c283a92bbd45ed",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 1
+      },
+      "state": "timed_out",
+      "parent_id": null,
+      "created": 1796150545.6414044,
+      "updated": 1796150546.651545
+    },
+    "transport": "loopback TCP / Uvicorn",
+    "real_full_load": {
+      "run_id": "b49a67d0-9ca0-4e50-b2db-8e755dedf332",
+      "tables": [
+        "cities",
+        "users",
+        "drivers",
+        "vehicles",
+        "trips",
+        "orders",
+        "payments",
+        "gps_events",
+        "cdc_events"
+      ],
+      "watermark": 0
+    },
+    "first_replay_manifest": {
+      "format": 1,
+      "slot": 1,
+      "watermark": 4,
+      "snapshots": {
+        "lab.ods.cities": 3451906192852515165,
+        "lab.ods.users": 8246095548648687560,
+        "lab.ods.drivers": 7168996761804253442,
+        "lab.ods.vehicles": 2507967233084900810,
+        "lab.ods.trips": 2852203196736184327,
+        "lab.ods.orders": 4910583969247607371,
+        "lab.ods.payments": 3918912394143001217,
+        "lab.ods.gps_events": 5744398930152162557,
+        "lab.ods.cdc_events": 3385694892689037806,
+        "lab.dwd.order_state": 8391792329552277691,
+        "lab.dwd.orders": 170595635272402567,
+        "lab.dws.city_day": 3286689825637146979,
+        "lab.dws.driver_day": 7054889959192051585,
+        "lab.ads.operations": 3628086654813786588
+      }
+    },
+    "second_replay_manifest": {
+      "format": 1,
+      "slot": 1,
+      "watermark": 6,
+      "snapshots": {
+        "lab.ods.cities": 3451906192852515165,
+        "lab.ods.users": 8246095548648687560,
+        "lab.ods.drivers": 7168996761804253442,
+        "lab.ods.vehicles": 2507967233084900810,
+        "lab.ods.trips": 2852203196736184327,
+        "lab.ods.orders": 4910583969247607371,
+        "lab.ods.payments": 3918912394143001217,
+        "lab.ods.gps_events": 5744398930152162557,
+        "lab.ods.cdc_events": 1173717166181001544,
+        "lab.dwd.order_state": 5025654440434279946,
+        "lab.dwd.orders": 8240990007673491120,
+        "lab.dws.city_day": 8154004112958553928,
+        "lab.dws.driver_day": 7582060572229377927,
+        "lab.ads.operations": 1581350433933378857
+      }
+    }
+  }
+}

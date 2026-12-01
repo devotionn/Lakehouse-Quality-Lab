@@ -19,6 +19,7 @@ keys, money, checkpoint and snapshot after the real service interruption.
 | [Phase 2 verified matrix](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527) | e3a4843f03cb854b2155c41080aed43b4234d303 | All six workloads passed. Kyuubi uses an in-memory session catalog with external Iceberg; distributed services use unique bridge addresses |
 | [Capacity](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652421) | e3a4843f03cb854b2155c41080aed43b4234d303 | All three populations passed; earlier 10K retry addressed transient Maven HTTP 429 |
 | [Strict standalone reliability](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46716172899/job/142888724684) | 1e0cf759f571fc2ca5f271ab7965af65de4dbf74 | 4 passed. A synthetic shuffle index loss produced actual FetchFailed events, retried stage attempts and exact persisted Iceberg totals. The same overall run had a separate Doris bootstrap HTTP 429; shared pinned-JAR preparation introduced afterward. |
+| [Final Phase 2](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46717768752) | 6fc544d4259a53c69ac818c88e187471b51f13e2 | All six service jobs passed with Allure generation. The core and capacity workflows at the same revision are green. Shared verified Allure archive eliminated parallel report-download 404 failures. |
 
 Reproduce the original core scope using `make bootstrap`, `make up`,
 `make suite MODE=full` and `make report`. The AMD64 persistence job calls

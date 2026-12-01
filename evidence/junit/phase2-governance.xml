@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="5.202" timestamp="2026-12-01T18:45:24.492738+00:00" hostname="ip-10-0-130-114"><testcase classname="tests.test_governance" name="test_real_metadata_access" time="5.060" /></testsuite></testsuites>
