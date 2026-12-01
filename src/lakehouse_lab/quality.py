@@ -1,4 +1,4 @@
-"""A rule returns one row per mismatch. Counts and sampling stay inside the engine."""
+"""规则对每个差异返回一行，计数与抽样均在查询引擎内完成。"""
 
 from __future__ import annotations
 import json
@@ -112,7 +112,7 @@ def evaluate(
 
 
 def spark_digest(fields: dict[str, str]) -> str:
-    """Canonical named fields sorted by name. Schema determines the type of each slot."""
+    """按名称排序并规范化字段；Schema 决定各字段的类型。"""
     values = []
     for name, kind in sorted(fields.items()):
         if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
@@ -138,7 +138,7 @@ def hash_reconciliation(left: str, right: str, fields: dict[str, str], buckets: 
         raise ValueError("buckets outside 1..4096")
     key = spark_digest(fields)
 
-    # Compare multiplicities per digest within each bucket. Duplicates cannot cancel by XOR.
+    # 在各桶中比较每个摘要的出现次数，避免异或抵消重复记录。
     def group(table: str) -> str:
         return f"SELECT pmod(xxhash64(h),{buckets}) bucket,h,count(*) n FROM (SELECT {key} h FROM {safe_table(table)}) x GROUP BY bucket,h"
 

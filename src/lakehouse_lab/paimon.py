@@ -1,4 +1,4 @@
-"""Optional Paimon filesystem catalog in an isolated Spark invocation."""
+"""可选 Paimon 文件系统 Catalog，通过独立 Spark 调用运行。"""
 
 import json
 import os

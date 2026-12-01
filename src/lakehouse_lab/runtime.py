@@ -185,9 +185,9 @@ def jdbc_table(spark: Any, name: str) -> Any:
         },
     )
 
-    # Project MySQL bounded string columns to unbounded Iceberg STRING.
-    # concat preserves NULL, trailing spaces and Unicode, while removing JDBC's
-    # source-only __CHAR_VARCHAR_TYPE_STRING metadata from the projected field.
+    # 将 MySQL 有长度限制的字符串列投影为 Iceberg 无长度限制的 STRING。
+    # concat 保留 NULL、尾部空格与 Unicode，同时去掉 JDBC
+    # 投影字段中仅属于源库的 __CHAR_VARCHAR_TYPE_STRING 元数据。
     return source.select(
         *[
             F.concat(F.col(f.name), F.lit("")).alias(f.name)

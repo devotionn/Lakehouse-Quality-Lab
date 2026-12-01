@@ -1,4 +1,4 @@
-"""Publish immutable multi-table snapshot pointers together with the checkpoint."""
+"""将不可变的多表快照指针与检查点一起发布。"""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from .dataset import ENTITIES
 
 
 def ensure_manifest_store(cursor: Any) -> None:
-    # MySQL DDL implicitly commits, so execute before the publication transaction.
+    # MySQL DDL 会隐式提交，必须在发布事务开始之前执行。
     cursor.execute("""CREATE TABLE IF NOT EXISTS publication_manifests (
       slot INT NOT NULL, watermark BIGINT NOT NULL, content JSON NOT NULL,
       PRIMARY KEY (slot,watermark)) ENGINE=InnoDB""")

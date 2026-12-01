@@ -1,4 +1,4 @@
-"""Bounded local HTTP client. Retried writes reuse the same idempotency key."""
+"""有界本地 HTTP 客户端；写操作重试复用同一幂等键。"""
 
 import time
 from collections.abc import Callable

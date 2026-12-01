@@ -1,4 +1,4 @@
-"""A serialized publisher for a frozen source. Each Iceberg table commits independently."""
+"""冻结源数据的串行发布者；每张 Iceberg 表独立提交。"""
 
 import json
 import time
@@ -48,7 +48,7 @@ def full_load(spark: Any) -> None:
 
 
 def refresh_layers(spark: Any, slot: int) -> None:
-    # LEFT JOIN deliberately retains CDC orders whose trip has not arrived.
+    # LEFT JOIN 保留行程尚未到达的 CDC 订单，避免漏单。
     dwd, dws, ads = (namespace(layer, slot) for layer in ("dwd", "dws", "ads"))
     models = {
         f"{dwd}.orders": f"""SELECT o.id,o.trip_id,t.city_id,t.driver_id,t.service_day,o.amount_cents,o.status,
@@ -63,8 +63,8 @@ def refresh_layers(spark: Any, slot: int) -> None:
 
 
 def merge_events(spark: Any, low: int, high: int, slot: int, feed: str = "cdc_events") -> None:
-    # Frozen synthetic event log. Pick the highest logical version, not the last arrival.
-    # Refresh the bounded outbox window from MySQL, including new arrivals after full load.
+    # 冻结合成事件日志；选择最高逻辑版本，而非最后到达的事件。
+    # 从 MySQL 刷新有界 Outbox 窗口，包含全量后新增事件。
     if feed not in ("cdc_events", "live_cdc_events"):
         raise ValueError("Unknown change feed")
     delta = jdbc_table(spark, feed).where(f"seq>{int(low)} AND seq<={int(high)}")
