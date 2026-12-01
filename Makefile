@@ -32,7 +32,7 @@ iceberg:
 integration: seed ingest smoke
 	LAB_BACKEND=mysql-minio $(PT) tests/test_iceberg.py tests/test_transactions.py tests/test_e2e.py --alluredir=artifacts/allure-results --junitxml=artifacts/integration.xml
 report:
-	allure generate artifacts/allure-results --clean -o artifacts/allure-report
+	$(PY) scripts/report.py
 lint:
 	.venv/bin/ruff check src scripts tests
 	.venv/bin/ruff format --check src scripts tests
@@ -41,3 +41,27 @@ down:
 	$(COMPOSE) down
 reset:
 	$(COMPOSE) down --volumes
+
+quality:
+	$(PY) -m lakehouse_lab.cli quality
+ai:
+	$(PY) -m lakehouse_lab.ai_eval
+benchmark:
+	$(PY) -m lakehouse_lab.benchmark --backend mysql-minio --rows $(or $(LAB_SIZE),1000) --rounds $(or $(ROUNDS),3) --workers $(or $(WORKERS),2)
+chaos:
+	$(PY) scripts/chaos.py mysql
+	$(PY) scripts/chaos.py minio
+suite:
+	@case "$(MODE)" in minimal) $(MAKE) integration ;; extended) $(MAKE) integration paimon ai benchmark ;; full) $(MAKE) integration paimon ai benchmark chaos ;; *) echo "MODE must be minimal, extended or full" >&2; exit 2 ;; esac
+
+paimon:
+	$(PY) scripts/jars.py --paimon
+	$(PT) tests/test_paimon.py --alluredir=artifacts/allure-results
+
+diagnostics:
+	$(PY) scripts/diagnostics.py
+audit:
+	mkdir -p artifacts
+	uv export --frozen --all-groups --no-emit-project --no-hashes --output-file artifacts/audit-requirements.txt >/dev/null
+	uvx --from pip-audit==2.9.0 pip-audit --no-deps --disable-pip -r artifacts/audit-requirements.txt -f json -o artifacts/dependency-audit.json
+	uvx --from bandit==1.8.6 bandit -r src scripts -lll -f json -o artifacts/security-scan.json

@@ -5,7 +5,7 @@ requires-python = ">=3.11,<3.13"
 dependencies = ["PyMySQL[rsa]==1.1.2","PyYAML==6.0.3","minio==7.2.18"]
 
 [dependency-groups]
-dev = ["pytest==8.4.2","pytest-cov==7.0.0","allure-pytest==2.15.0","ruff==0.14.4","mypy==1.18.2","types-PyYAML==6.0.12.20250915","types-PyMySQL==1.1.0.20250916"]
+dev = ["pytest==9.0.3","pytest-cov==7.0.0","allure-pytest==2.15.0","ruff==0.14.4","mypy==1.18.2","types-PyYAML==6.0.12.20250915","types-PyMySQL==1.1.0.20250916"]
 spark = ["pyspark==4.0.1"]
 
 [tool.uv]

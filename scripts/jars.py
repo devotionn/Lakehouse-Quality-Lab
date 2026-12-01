@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = Path(os.environ.get("LAB_JARS", ROOT / ".cache/jars"))
 
 
-def main() -> None:
+def main(manifest: str = "jars.json") -> None:
     DEST.mkdir(parents=True, exist_ok=True)
-    for item in json.loads((ROOT / "config/jars.json").read_text()):
+    for item in json.loads((ROOT / "config" / manifest).read_text()):
         path = DEST / item["url"].rsplit("/", 1)[-1]
         if path.exists() and digest(path) == item["sha256"]:
             continue
@@ -36,4 +36,8 @@ def digest(path: Path) -> str:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    p = argparse.ArgumentParser()
+    p.add_argument("--paimon", action="store_true")
+    main("paimon-jars.json" if p.parse_args().paimon else "jars.json")

@@ -4,24 +4,24 @@ import pytest
 from lakehouse_lab.dataset import golden
 from lakehouse_lab.runtime import db, storage, evidence
 from lakehouse_lab.iceberg import inspect
-from lakehouse_lab.pipeline import replay
+from lakehouse_lab.pipeline import replay, namespace, initialize_models
 
 pytestmark = [pytest.mark.e2e]
 
 
-def totals(s):
+def totals(s, slot=1):
     return (
         s.sql(
-            "SELECT count(*) orders,sum(amount_cents) gross_cents,sum(paid_cents) paid_cents FROM lab.dwd.orders"
+            f"SELECT count(*) orders,sum(amount_cents) gross_cents,sum(paid_cents) paid_cents FROM {namespace('dwd', slot)}.orders"
         )
         .first()
         .asDict()
     )
 
 
-def boundary():
+def boundary(slot=1):
     with db() as c, c.cursor() as q:
-        q.execute("SELECT seq FROM checkpoint WHERE id=1")
+        q.execute("SELECT seq FROM checkpoint WHERE id=%s", (slot,))
         return q.fetchone()[0]
 
 
@@ -78,31 +78,53 @@ def test_persisted_business_path(spark):
     )
 
 
+@pytest.fixture
+def publication(spark):
+    slot = 2 + uuid4().int % (2**31 - 3)
+    with db() as c, c.cursor() as q:
+        q.execute("INSERT INTO checkpoint VALUES (%s,0)", (slot,))
+        c.commit()
+    try:
+        initialize_models(spark, slot)
+        yield slot
+    finally:
+        for layer in ("ads", "dws", "dwd"):
+            ns = namespace(layer, slot)
+            if spark.catalog.databaseExists(ns):
+                for table in spark.sql(f"SHOW TABLES IN {ns}").collect():
+                    spark.sql(f"DROP TABLE {ns}.{table.tableName} PURGE")
+                spark.sql(f"DROP NAMESPACE {ns}")
+        with db() as c, c.cursor() as q:
+            q.execute("DELETE FROM checkpoint WHERE id=%s", (slot,))
+            c.commit()
+
+
 @pytest.mark.chaos
-def test_replay_recovery(spark):
-    """Uses isolated control and catalog state as prepared by the integration runner."""
+@pytest.mark.parametrize("fault", ["fail_after_commit", "before_checkpoint"])
+def test_replay_recovery(spark, publication, fault):
     assert os.environ.get("LAB_BACKEND") == "mysql-minio"
+    slot = publication
     n = int(os.environ["LAB_SIZE"])
-    # The run may resume from a previous integration run.
-    if boundary() == 0:
-        original = totals(spark)
-        with pytest.raises(ConnectionError):
-            replay(spark, 4, fail_after_commit=True)
-        assert boundary() == 0
-        replay(spark, 4)
-        assert totals(spark)["orders"] == n - 1
-        evidence(
-            "recovery", {"before": original, "after_delete": totals(spark), "watermark": boundary()}
-        )
-    replay(spark, 6)
-    final = totals(spark)
+    before = totals(spark, slot)
+    with pytest.raises(ConnectionError):
+        replay(spark, 4, slot=slot, **{fault: True})
+    assert boundary(slot) == 0
+    replay(spark, 4, slot=slot)
+    deleted = totals(spark, slot)
+    assert deleted["orders"] == n - 1
+    replay(spark, 6, slot=slot)
+    final = totals(spark, slot)
     assert final["orders"] == n + 1
+    table = namespace("dwd", slot) + ".orders"
     assert [
         tuple(r)
         for r in spark.sql(
-            f"SELECT id,amount_cents FROM lab.dwd.orders WHERE id IN (1,{n + 1}) ORDER BY id"
+            f"SELECT id,amount_cents FROM {table} WHERE id IN (1,{n + 1}) ORDER BY id"
         ).collect()
     ] == [(1, 904), (n + 1, 901)]
-    replay(spark, 6)
-    assert boundary() == 6
-    assert totals(spark) == final
+    replay(spark, 6, slot=slot)
+    assert boundary(slot) == 6 and totals(spark, slot) == final
+    evidence(
+        "recovery-" + fault,
+        {"before": before, "after_delete": deleted, "final": final, "watermark": boundary(slot)},
+    )
