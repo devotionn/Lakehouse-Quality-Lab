@@ -57,6 +57,19 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
         p = mock_provider(case["input"]) if predictions is None else actual[case["id"]]
         elapsed = time.perf_counter() - started if predictions is None else None
         ok = isinstance(p, dict) and valid(p)
+        if ok and "root_cause" in case:
+            # Observed-report v1 has a stricter structured contract than the
+            # original golden fixture. Old fixture predictions remain readable.
+            allowed = {"invalid_fare", "missing_reference", "duplicate_delivery"}
+            ok = (
+                set(p) == {"labels", "root_cause", "citations", "ranking", "tool", "suggestion"}
+                and isinstance(p["root_cause"], str)
+                and p["root_cause"] in allowed
+                and set(p["labels"]) <= allowed
+                and set(p["tool"]) == {"name", "dataset"}
+                and p["tool"]["name"] == "inspect_samples"
+                and isinstance(p["tool"]["dataset"], str)
+            )
         schema += ok
         predicted = set(p["labels"]) if ok else set()
         expected = set(case["labels"])

@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import urlopen
 import shutil
 
@@ -15,20 +16,26 @@ DEST = Path(os.environ.get("LAB_JARS", ROOT / ".cache/jars"))
 
 
 def download(url: str, path: Path) -> None:
-    for attempt in range(5):
+    mirror = (
+        url.replace("https://repo.maven.apache.org/", "https://repo1.maven.org/", 1)
+        if urlparse(url).hostname == "repo.maven.apache.org"
+        else url
+    )
+    for attempt in range(7):
         try:
-            with urlopen(url, timeout=180) as source, path.open("wb") as output:
+            endpoint = url if attempt % 2 == 0 else mirror
+            with urlopen(endpoint, timeout=180) as source, path.open("wb") as output:
                 shutil.copyfileobj(source, output)
             return
         except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == 4:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 6:
                 raise
             retry_after = exc.headers.get("Retry-After", "")
-            delay = min(60, int(retry_after)) if retry_after.isdigit() else 2**attempt
+            delay = min(90, int(retry_after)) if retry_after.isdigit() else min(60, 3 * 2**attempt)
         except (URLError, TimeoutError):
-            if attempt == 4:
+            if attempt == 6:
                 raise
-            delay = 2**attempt
+            delay = min(60, 3 * 2**attempt)
         print(f"Retrying pinned artifact after {delay}s", flush=True)
         time.sleep(delay)
 

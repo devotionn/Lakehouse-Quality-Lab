@@ -5,12 +5,16 @@ on:
     paths:
       - src/lakehouse_lab/capacity.py
       - scripts/jars.py
+      - .github/workflows/jvm-cache.yml
       - .github/workflows/capacity.yml
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  prepare:
+    uses: ./.github/workflows/jvm-cache.yml
   capacity:
+    needs: prepare
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -26,6 +30,10 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/jars
+          key: lql-jvm-v1-${{ hashFiles('config/jars.json','config/paimon-jars.json','config/kyuubi-jars.json') }}
       - run: python -m pip install uv==0.13.9 && make bootstrap && make up
       - run: make capacity LAB_SIZE=${{ matrix.size }}
       - if: always()

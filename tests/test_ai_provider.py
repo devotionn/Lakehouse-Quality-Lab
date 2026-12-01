@@ -40,3 +40,14 @@ def test_provider_contract_and_token_accounting(tmp_path):
     assert result["metrics"]["root_cause_exact_match"] == 1
     assert result["tokens"] == 375 and Decimal(result["cost"]) == Decimal("0.0009")
     assert all(r["model"] == "test-model-version" for r in result["rows"])
+    assert result["metrics"]["tool_execution_success"] == 1
+
+
+def test_observed_gold_rejects_wrong_root_cause_shape(tmp_path):
+    path = build_gold(tmp_path / "gold.json")
+    cases = json.loads(path.read_text())["cases"]
+    preds = {case["id"]: mock_provider(case["input"]) for case in cases}
+    preds[cases[0]["id"]]["root_cause"] = ["invalid_fare"]
+    r = evaluate(path, preds)
+    assert r["metrics"]["schema_valid"] == pytest.approx(2 / 3)
+    assert r["metrics"]["root_cause_exact_match"] == pytest.approx(2 / 3)

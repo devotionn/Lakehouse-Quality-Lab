@@ -1,0 +1,26 @@
+name: Prepare pinned JVM artifacts
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        id: jars
+        with:
+          path: .cache/jars
+          key: lql-jvm-v1-${{ hashFiles('config/jars.json','config/paimon-jars.json','config/kyuubi-jars.json') }}
+      # The downloader verifies every artifact even when restored from cache.
+      - run: python scripts/jars.py && python scripts/jars.py --paimon && python scripts/jars.py --kyuubi
+      - if: steps.jars.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/jars
+          key: lql-jvm-v1-${{ hashFiles('config/jars.json','config/paimon-jars.json','config/kyuubi-jars.json') }}
