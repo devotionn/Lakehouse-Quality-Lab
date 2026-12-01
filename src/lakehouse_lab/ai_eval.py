@@ -18,6 +18,7 @@ def mock_provider(case: dict) -> dict:
     }
     return {
         "labels": [labels[case["rule"]]],
+        "root_cause": labels[case["rule"]],
         "citations": case["evidence"],
         "ranking": case["evidence"],
         "tool": {"name": "inspect_samples", "dataset": case["dataset"]},
@@ -48,6 +49,7 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
     if predictions is not None and set(actual) != set(ids):
         raise ValueError("Prediction case ids differ from golden ids")
     tp = fp = fn = exact = schema = tools = unsupported = claims = 0
+    causes = cause_correct = 0
     recallk = mrr = 0.0
     details = []
     for case in dataset["cases"]:
@@ -67,6 +69,9 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
         unsupported += len(bad)
         claims += len(citations)
         tools += ok and p["tool"] == case["tool"]
+        if "root_cause" in case:
+            causes += 1
+            cause_correct += ok and p.get("root_cause") == case["root_cause"]
         hits = set(case["relevant"])
         ranking = list(dict.fromkeys(p["ranking"])) if ok else []
         recallk += len(hits & set(ranking[:k])) / len(hits)
@@ -98,6 +103,7 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
             "retrieval_recall_at_k": recallk / n,
             "mrr": mrr / n,
             "tool_call_accuracy": tools / n,
+            "root_cause_exact_match": cause_correct / causes if causes else None,
         },
         "rows": details,
         "tokens": 0 if predictions is None else None,

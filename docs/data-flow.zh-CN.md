@@ -23,3 +23,20 @@ SELECT orders, paid_cents FROM lab.ads.operations;
 ```
 
 四次读取应选择同一个已完成发布的时点。全量后的 `make quality` 使用原始订单和支付作为基线，回放后的校验则使用变更后的预期值。[实现](../src/lakehouse_lab/pipeline.py) · [重放与恢复](checkpoint.zh-CN.md)
+
+## 第二阶段数据流
+
+```mermaid
+flowchart TD
+  A["固定 Mock 事件"] --> C["ODS cdc_events"]
+  B["MySQL 实际 DML / trigger"] --> E["ODS live_cdc_events"]
+  C --> D["槽位 1 状态表"]
+  E --> F["槽位 2 状态表"]
+  D --> G["DWD → DWS → ADS"]
+  F --> H["槽位 2 DWD → DWS → ADS"]
+  G --> M["Checkpoint + Manifest"]
+  H --> M
+  M --> R["按快照读取"]
+```
+
+两个数据源共享确定性基线和原始维度表。真实 CDC 使用独立 live_orders，避免改动默认源订单集。运行 `make live-cdc` 验证事务回滚、真实变更、失败重跑和新发布版本；运行 `make capacity LAB_SIZE=10000` 在新数据卷中测量实际全量入湖和重放。见 [阶段二验收](phase2.md)。

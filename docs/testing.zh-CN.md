@@ -9,6 +9,12 @@
 | 服务恢复会不会丢单 | 完成入湖后 make chaos | 确认端点确实中断；恢复后核对业务键、金额、checkpoint 和 snapshot |
 | 性能数字来自哪里 | 完成入湖后 make benchmark ROUNDS=3 WORKERS=2 | 查看原始耗时、并发、文件数、进程资源采样及硬件；三轮的 P99 接近最大观测值 |
 | AI 评测能否发现退化 | make test ai | 测试故意提交错误标签、虚构引用和畸形输出；固定 Mock 无需密钥 |
+| 跨引擎 | make doris / make kyuubi | 实际外部 Catalog / JDBC Spark 会话、字段和聚合、超时等 |
+| 管理接口 | make api-test | Uvicorn TCP、SDK、真实 Spark CLI、超时和重跑 |
+| 分布式可靠性 | make distributed | 两个独立 Worker、Executor 和 Worker 故障、Shuffle 重算及实际 Spark event log |
+| 治理 | make governance | Gravitino 元数据、Schema 变化、角色和跨 metalake 权限 |
+| 真变更与发布 | make live-cdc | MySQL 事务触发器、旧快照一致性、检查点及对账 |
+| 规模校准 | make capacity LAB_SIZE=10000 | 真实 JDBC 入湖、重放、原始测量与 event log |
 
 ## 怎样定位一次失败
 

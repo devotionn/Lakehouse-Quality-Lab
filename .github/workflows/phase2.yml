@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [doris, kyuubi, api-test, distributed, live-cdc]
+        target: [doris, kyuubi, api-test, distributed, live-cdc, governance]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +29,7 @@ jobs:
       - if: always()
         run: make report
       - if: always()
-        run: docker compose --profile doris --profile kyuubi --profile distributed down
+        run: docker compose --profile doris --profile kyuubi --profile distributed --profile governance down
       - uses: actions/upload-artifact@v4
         if: always()
         with:

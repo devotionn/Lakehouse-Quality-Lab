@@ -94,3 +94,14 @@ manifest:
 .PHONY: capacity
 capacity:
 	$(PY) -m lakehouse_lab.capacity
+
+.PHONY: governance
+governance:
+	$(COMPOSE) --profile governance up -d gravitino
+	LAB_ARTIFACTS=artifacts/governance $(PT) tests/test_governance.py --junitxml=artifacts/governance/junit.xml --alluredir=artifacts/allure-results
+
+.PHONY: ai-observed ai-real
+ai-observed:
+	$(PY) -m lakehouse_lab.ai_provider
+ai-real:
+	$(PY) -m lakehouse_lab.ai_provider --real

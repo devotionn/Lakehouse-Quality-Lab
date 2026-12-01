@@ -5,11 +5,32 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = Path(os.environ.get("LAB_JARS", ROOT / ".cache/jars"))
+
+
+def download(url: str, path: Path) -> None:
+    for attempt in range(5):
+        try:
+            with urlopen(url, timeout=180) as source, path.open("wb") as output:
+                shutil.copyfileobj(source, output)
+            return
+        except HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+            retry_after = exc.headers.get("Retry-After", "")
+            delay = min(60, int(retry_after)) if retry_after.isdigit() else 2**attempt
+        except (URLError, TimeoutError):
+            if attempt == 4:
+                raise
+            delay = 2**attempt
+        print(f"Retrying pinned artifact after {delay}s", flush=True)
+        time.sleep(delay)
 
 
 def main(manifest: str = "jars.json") -> None:
@@ -22,8 +43,7 @@ def main(manifest: str = "jars.json") -> None:
         with tempfile.NamedTemporaryFile(dir=DEST, delete=False) as output:
             tmp = Path(output.name)
         try:
-            with urlopen(item["url"], timeout=180) as source, tmp.open("wb") as output_file:
-                shutil.copyfileobj(source, output_file)
+            download(item["url"], tmp)
             if digest(tmp) != item["sha256"]:
                 raise ValueError(f"Unexpected SHA-256 for {path.name}")
             tmp.chmod(0o644)

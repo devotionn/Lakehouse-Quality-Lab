@@ -12,6 +12,7 @@ def main() -> None:
                 "MINIO_SECRET_KEY",
                 "LAB_API_ADMIN_TOKEN",
                 "LAB_API_READER_TOKEN",
+                "LAB_GOV_ADMIN_PASSWORD",
             ):
                 out.write(f"{key}={token_hex(24)}\n")
     except FileExistsError:
@@ -19,7 +20,9 @@ def main() -> None:
         path = Path(".env")
         existing = {line.split("=", 1)[0] for line in path.read_text().splitlines() if "=" in line}
         missing = [
-            key for key in ("LAB_API_ADMIN_TOKEN", "LAB_API_READER_TOKEN") if key not in existing
+            key
+            for key in ("LAB_API_ADMIN_TOKEN", "LAB_API_READER_TOKEN", "LAB_GOV_ADMIN_PASSWORD")
+            if key not in existing
         ]
         if missing:
             with path.open("a") as out:

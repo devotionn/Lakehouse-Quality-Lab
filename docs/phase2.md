@@ -37,7 +37,7 @@ Each optional workload runs against an independently seeded CI runner.
 
 Optional services have separate profiles. Stop all active profiles using
 `docker compose --profile doris --profile kyuubi --profile distributed down`.
-The standalone topology uses host loopback networking and targets Linux.
+The standalone topology uses separate Docker bridge-network hosts so block managers do not confuse worker-local storage; only the master UI is bound to loopback.
 
 ## Cross-engine read path
 

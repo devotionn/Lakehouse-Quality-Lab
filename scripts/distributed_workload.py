@@ -29,13 +29,13 @@ def main() -> None:
         "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
         prefix + "type": "jdbc",
         prefix
-        + "uri": f"jdbc:mysql://127.0.0.1:{os.environ['MYSQL_PORT']}/lab?sslMode=DISABLED&allowPublicKeyRetrieval=true",
+        + "uri": f"jdbc:mysql://mysql:{os.environ['MYSQL_PORT']}/lab?sslMode=DISABLED&allowPublicKeyRetrieval=true",
         prefix + "jdbc.user": "lab",
         prefix + "jdbc.password": os.environ["MYSQL_PASSWORD"],
         prefix + "jdbc.schema-version": "V1",
         prefix + "warehouse": "s3://warehouse/lab",
         prefix + "io-impl": "org.apache.iceberg.aws.s3.S3FileIO",
-        prefix + "s3.endpoint": f"http://127.0.0.1:{os.environ['MINIO_PORT']}",
+        prefix + "s3.endpoint": f"http://minio:{os.environ['MINIO_PORT']}",
         prefix + "s3.path-style-access": "true",
         prefix + "client.region": "us-east-1",
         prefix + "s3.access-key-id": "labadmin",
@@ -49,7 +49,7 @@ def main() -> None:
     s = builder.getOrCreate()
     sc = s.sparkContext
     sc.setLogLevel("WARN")
-    assert sc.master == "spark://127.0.0.1:17077"
+    assert sc.master == "spark://spark-master:7077"
     n = 20000
     expected = n * (n - 1) // 2
     try:

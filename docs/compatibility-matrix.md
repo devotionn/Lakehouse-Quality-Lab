@@ -9,7 +9,7 @@
 | Python / Java | Python 3.12, Java 21 | Used in CI. Python 3.11 allowed by lockfile; execution Not Verified |
 | Doris | 4.1.5 all-in-one, immutable image digest | External JDBC catalog and MinIO; initial typed reconciliation failed on epoch representation. [Official documentation](https://doris.apache.org/docs/4.x/lakehouse/metastores/iceberg-jdbc/) |
 | Kyuubi | 1.12.0, Spark 4.0.1 Java 17 image | Java JDBC shaded 1.12.0; AMD64 gateway binaries. [Release](https://kyuubi.apache.org/release/1.12.0.html) |
-| Spark Standalone | 4.0.1 Scala 2.13, Java 17 pinned image | Linux host-network profile, two workers; [standalone guide](https://spark.apache.org/docs/4.0.1/spark-standalone.html) |
+| Spark Standalone | 4.0.1 Scala 2.13, Java 17 pinned image | Docker bridge-network profile, two independently advertised workers; [standalone guide](https://spark.apache.org/docs/4.0.1/spark-standalone.html) |
 | FastAPI / HTTPX / Uvicorn | 0.165.0 / 0.29.0 / 0.55.0 | Python 3.12 with locked dependencies, TestClient and real Uvicorn |
 
 Upstream references: [Spark](https://spark.apache.org/docs/4.0.1/), [Iceberg releases](https://iceberg.apache.org/releases/), [JDBC catalog](https://iceberg.apache.org/docs/1.10.1/jdbc/), [Paimon runtime matrix](https://paimon.apache.org/docs/1.4/spark/quick-start/), [MinIO source release](https://github.com/minio/minio/releases/tag/RELEASE.2025-09-07T16-13-09Z).

@@ -18,6 +18,13 @@ Rows below give the mechanism, failure mode, controlled input, oracle and eviden
 | REL-01 | Endpoint recovery can hide loss | Stop owned dependency, observe failed access, restart, compare MySQL and Iceberg distinct keys, amount, checkpoint and snapshot. | scripts/chaos.py |
 | PERF-01 | Warmup and small samples bias tail latency | Parameterize N, workers, rounds; store every timed observation, file counts and process measurements. | benchmark-*.json |
 | AI-01 | Good-looking model output can cite absent evidence | Evaluate fixed provider, then deliberately return a malformed response and fabricated citation. | test_ai.py, ai-evaluation.json |
+| GOV-02 | Different SQL engines can disagree on types or visibility | Doris compares full order fields, aggregate, NULL, fixed Decimal, DATE, epoch and refreshed schema; Kyuubi JDBC validates real Spark engine and session lifecycle. | test_doris.py, test_kyuubi.py |
+| API-01 | Lost HTTP response or duplicate submit can double execute | Durable state, idempotency key conflict, role checks, SDK retry, real server/CLI execution and timeout. | test_api.py, test_api_live.py |
+| REL-02 | Executor or worker loss can corrupt tasks or intermediate results | Independently interrupt owned standalone workers/executors; assert attempts, event logs, shuffle result and persisted Iceberg totals. | test_distributed.py |
+| SYNC-02 | Consumers can observe incomplete multi-table publication | Fail before checkpoint, keep old manifest, retry and compare pinned old/new versions. | test_e2e.py |
+| CDC-01 | Actual source transactions may roll back or duplicate delivery | Trigger source DML, rollback, repeated sync and state reconciliation. | test_live_cdc.py |
+| GOV-03 | Metadata discovery may expose another tenant | Gravitino Basic authentication, real source discovery, change schema, grant reader and deny cross-metalake access. | test_governance.py |
+| AI-02 | Evaluation may use fabricated input reports | Build gold from actual executed rule failures, score structured root-cause labels and account for tokens/price when supplied. | test_ai_provider.py |
 
 ## SQL comparisons
 

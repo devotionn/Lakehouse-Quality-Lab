@@ -63,7 +63,7 @@ def kill_executor(service):
         and "org.apache.spark.executor.CoarseGrainedExecutorBackend" in line
     ]
     assert len(pids) == 1, pids
-    compose("exec", "-T", service, "kill", "-TERM", str(pids[0]))
+    compose("exec", "-T", service, "kill", "-KILL", str(pids[0]))
     return pids[0]
 
 
@@ -90,9 +90,10 @@ def test_distributed_reliability(case):
         "--rm",
         "-T",
         "--no-deps",
+        "--use-aliases",
         "spark-driver",
         "--master",
-        "spark://127.0.0.1:17077",
+        "spark://spark-master:7077",
         "--driver-memory",
         "768m",
         "--executor-memory",
@@ -102,9 +103,9 @@ def test_distributed_reliability(case):
         "--total-executor-cores",
         "2",
         "--conf",
-        "spark.driver.host=127.0.0.1",
+        "spark.driver.host=spark-driver",
         "--conf",
-        "spark.driver.bindAddress=127.0.0.1",
+        "spark.driver.bindAddress=0.0.0.0",
         "--conf",
         "spark.task.maxFailures=4",
         "--conf",

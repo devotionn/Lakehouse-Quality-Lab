@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - src/lakehouse_lab/capacity.py
+      - scripts/jars.py
       - .github/workflows/capacity.yml
   workflow_dispatch:
 permissions:

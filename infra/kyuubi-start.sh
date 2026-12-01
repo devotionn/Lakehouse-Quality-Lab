@@ -14,6 +14,7 @@ spark.driver.extraJavaOptions -XX:ActiveProcessorCount=2
 spark.ui.enabled false
 spark.sql.shuffle.partitions 2
 spark.sql.session.timeZone UTC
+spark.sql.catalogImplementation in-memory
 spark.sql.extensions org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
 spark.jars /lab-jars/iceberg-spark-runtime-4.0_2.13-1.10.1.jar,/lab-jars/iceberg-aws-bundle-1.10.1.jar,/lab-jars/mysql-connector-j-9.4.0.jar
 spark.sql.catalog.lab org.apache.iceberg.spark.SparkCatalog

@@ -1,0 +1,42 @@
+import json
+from decimal import Decimal
+import httpx
+import pytest
+from lakehouse_lab.ai_provider import build_gold, ChatProvider, evaluate_provider
+from lakehouse_lab.ai_eval import mock_provider, evaluate
+
+pytestmark = pytest.mark.unit
+
+
+def test_gold_from_executed_reports(tmp_path):
+    a = build_gold(tmp_path / "first.json")
+    b = build_gold(tmp_path / "second.json")
+    assert a.read_bytes() == b.read_bytes()
+    gold = json.loads(a.read_text())
+    assert all(c["input"]["observations"][0]["status"] == "FAIL" for c in gold["cases"])
+    assert evaluate(a)["metrics"]["root_cause_exact_match"] == 1
+
+
+def test_provider_contract_and_token_accounting(tmp_path):
+    gold = build_gold(tmp_path / "gold.json")
+
+    def handle(request):
+        assert request.url.path == "/v1/chat/completions"
+        body = json.loads(request.content)
+        case = json.loads(body["messages"][1]["content"])
+        prediction = mock_provider(case)
+        return httpx.Response(
+            200,
+            json={
+                "model": "test-model-version",
+                "choices": [{"message": {"content": json.dumps(prediction)}}],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 25},
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as http:
+        provider = ChatProvider("http://localhost/v1", "test-model", "synthetic", client=http)
+        result = evaluate_provider(gold, provider, Decimal("2"), Decimal("4"))
+    assert result["metrics"]["root_cause_exact_match"] == 1
+    assert result["tokens"] == 375 and Decimal(result["cost"]) == Decimal("0.0009")
+    assert all(r["model"] == "test-model-version" for r in result["rows"])

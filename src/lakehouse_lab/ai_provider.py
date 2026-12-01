@@ -1,0 +1,220 @@
+"""Configurable chat-completions evaluator for synthetic, actually executed DQ reports."""
+
+import argparse
+from decimal import Decimal
+import json
+import os
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+import time
+from urllib.parse import urlparse
+from typing import Any
+
+import httpx
+
+from .ai_eval import evaluate, compare
+from .dataset import ENTITIES, injected
+from .quality import SqliteQueries, evaluate as validate
+from .runtime import ROOT, evidence
+
+
+CASES = [
+    ("amount", "amount_range", "invalid_fare"),
+    ("foreign_key", "trip_fk", "missing_reference"),
+    ("duplicate_cdc", "delivery_seq", "duplicate_delivery"),
+]
+
+
+def build_gold(output: Path) -> Path:
+    cases = []
+    with TemporaryDirectory() as temp:
+        for fault, rule_id, label in CASES:
+            with sqlite3.connect(":memory:") as conn:
+                for name, ddl in ENTITIES.items():
+                    keys = [col.split()[0] for col in ddl.split(", ")]
+                    conn.execute(f"CREATE TABLE {name} ({','.join(keys)})")
+                    conn.executemany(
+                        f"INSERT INTO {name} VALUES ({','.join('?' for _ in keys)})",
+                        (tuple(r.values()) for r in injected(name, 20, 7, fault)),
+                    )
+                results = validate(
+                    SqliteQueries(conn), ROOT / "config/fixture-rules.yml", Path(temp)
+                )
+            actual = next(r for r in results if r.rule_id == rule_id)
+            if (
+                actual.status != "FAIL"
+                or not actual.mismatch_count
+                or not actual.sampled_mismatches
+            ):
+                raise AssertionError(f"Expected a detected injected fault: {fault}")
+            rule_evidence = f"{rule_id}:count"
+            samples = [f"{rule_id}:sample:{i}" for i in range(len(actual.sampled_mismatches))]
+            observations = [
+                {
+                    "id": rule_evidence,
+                    "mismatch_count": actual.mismatch_count,
+                    "status": actual.status,
+                }
+            ]
+            observations.extend(
+                {"id": key, "row": row}
+                for key, row in zip(samples, actual.sampled_mismatches, strict=True)
+            )
+            cases.append(
+                {
+                    "id": fault,
+                    "input": {
+                        "rule": rule_id,
+                        "dataset": actual.dataset,
+                        "evidence": [rule_evidence, *samples],
+                        "observations": observations,
+                    },
+                    "labels": [label],
+                    "root_cause": label,
+                    "relevant": samples,
+                    "tool": {"name": "inspect_samples", "dataset": actual.dataset},
+                }
+            )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
+        json.dumps(
+            {"version": "synthetic-dq-observations-v1", "cases": cases}, sort_keys=True, indent=2
+        )
+        + "\n"
+    )
+    return output
+
+
+class ChatProvider:
+    def __init__(self, base: str, model: str, key: str, *, client: httpx.Client | None = None):
+        url = urlparse(base)
+        if url.scheme != "https" and not (
+            url.scheme == "http" and url.hostname in {"127.0.0.1", "localhost", "::1"}
+        ):
+            raise ValueError("Model endpoint must use HTTPS or a loopback HTTP address")
+        if not model or not key or url.username or url.password or url.query or url.fragment:
+            raise ValueError("Model and credential configuration required")
+        self.endpoint = base.rstrip("/") + "/chat/completions"
+        self.model = model
+        self.key = key
+        self.client = client or httpx.Client(timeout=httpx.Timeout(90, connect=10))
+        self.owned = client is None
+
+    def close(self):
+        if self.owned:
+            self.client.close()
+
+    def predict(self, case: dict) -> tuple[Any, dict]:
+        prompt = (
+            "Classify the supplied synthetic data-quality report using one of "
+            "invalid_fare, missing_reference, duplicate_delivery. Return JSON with labels (list), "
+            "root_cause (one label), citations and ranking (lists of supplied observation IDs), "
+            "tool (name inspect_samples, dataset from input), suggestion (string). "
+            "Never invent an observation. Rank relevant sampled rows first."
+        )
+        started = time.monotonic()
+        response = self.client.post(
+            self.endpoint,
+            headers={"Authorization": "Bearer " + self.key},
+            json={
+                "model": self.model,
+                "messages": [
+                    {"role": "system", "content": prompt},
+                    {"role": "user", "content": json.dumps(case)},
+                ],
+                "response_format": {"type": "json_object"},
+                "max_tokens": 600,
+            },
+        )
+        response.raise_for_status()
+        payload = response.json()
+        content = payload["choices"][0]["message"]["content"]
+        try:
+            prediction = json.loads(content)
+        except (ValueError, TypeError):
+            prediction = {"invalid_json": True}
+        usage = payload.get("usage") or {}
+        return prediction, {
+            "latency_seconds": time.monotonic() - started,
+            "model": payload.get("model", self.model),
+            "input_tokens": usage.get("prompt_tokens"),
+            "output_tokens": usage.get("completion_tokens"),
+        }
+
+
+def evaluate_provider(
+    path: Path,
+    provider: ChatProvider,
+    price_in: Decimal | None = None,
+    price_out: Decimal | None = None,
+) -> dict:
+    for price in (price_in, price_out):
+        if price is not None and (not price.is_finite() or price < 0):
+            raise ValueError("Prices must be finite and nonnegative")
+    predictions = {}
+    timings = {}
+    for case in json.loads(path.read_text())["cases"]:
+        prediction, stats = provider.predict(case["input"])
+        predictions[case["id"]] = prediction
+        timings[case["id"]] = stats
+    result = evaluate(path, predictions)
+    result["provider"] = "real_chat_completions"
+    result["requested_model"] = provider.model
+    for row in result["rows"]:
+        row.update(timings[row["id"]])
+    fully_counted = all(
+        isinstance(row["input_tokens"], int) and isinstance(row["output_tokens"], int)
+        for row in timings.values()
+    )
+    result["tokens"] = (
+        sum(row["input_tokens"] + row["output_tokens"] for row in timings.values())
+        if fully_counted
+        else None
+    )
+    result["cost"] = None
+    if fully_counted and price_in is not None and price_out is not None:
+        result["cost"] = str(
+            sum(
+                Decimal(row["input_tokens"]) * price_in + Decimal(row["output_tokens"]) * price_out
+                for row in timings.values()
+            )
+            / Decimal(1000000)
+        )
+    result["cost_basis"] = "configured price per million tokens; unknown if no price or usage"
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--real", action="store_true")
+    p.add_argument("--baseline", type=Path)
+    args = p.parse_args()
+    path = build_gold(Path("artifacts/ai-observed-gold.json"))
+    if args.real:
+        provider = ChatProvider(
+            os.environ["LAB_AI_API_BASE"], os.environ["LAB_AI_MODEL"], os.environ["LAB_AI_API_KEY"]
+        )
+
+        def configured_price(key: str) -> Decimal | None:
+            value = os.getenv(key)
+            return Decimal(value) if value else None
+
+        try:
+            result = evaluate_provider(
+                path,
+                provider,
+                configured_price("LAB_AI_INPUT_PRICE"),
+                configured_price("LAB_AI_OUTPUT_PRICE"),
+            )
+        finally:
+            provider.close()
+    else:
+        result = evaluate(path)
+    if args.baseline:
+        result["delta"] = compare(result, json.loads(args.baseline.read_text()))
+    print(evidence("ai-observed-evaluation", result))
+
+
+if __name__ == "__main__":
+    main()
