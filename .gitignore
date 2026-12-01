@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage*
+artifacts/
+.cache/
+spark-warehouse/
+metastore_db/
+derby.log

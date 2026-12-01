@@ -1,0 +1,38 @@
+import argparse
+import os
+from pathlib import Path
+from .dataset import FAULTS, export
+from .runtime import seed, spark_session, evidence
+from .pipeline import full_load, replay
+from .iceberg import inspect
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("command", choices=["export", "seed", "ingest", "replay", "inspect"])
+    p.add_argument("--size", type=int, default=int(os.getenv("LAB_SIZE", "1000")))
+    p.add_argument("--seed", type=int, default=int(os.getenv("LAB_SEED", "7")))
+    p.add_argument("--out", type=Path, default=Path("artifacts/data"))
+    p.add_argument("--fault", choices=FAULTS)
+    p.add_argument("--high", type=int, default=6)
+    p.add_argument("--table", default="lab.ods.orders")
+    a = p.parse_args()
+    if a.command == "export":
+        export(a.out, a.size, a.seed, a.fault)
+    elif a.command == "seed":
+        seed(a.size, a.seed)
+    else:
+        s = spark_session()
+        try:
+            if a.command == "ingest":
+                full_load(s)
+            elif a.command == "replay":
+                replay(s, a.high, retries=2)
+            else:
+                print(evidence("metadata-inspector", inspect(s, a.table)))
+        finally:
+            s.stop()
+
+
+if __name__ == "__main__":
+    main()
