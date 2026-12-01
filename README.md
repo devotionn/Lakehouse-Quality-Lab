@@ -1,5 +1,7 @@
 # Lakehouse Quality Lab
 
+[Documentation index](docs/index.md) · [Data flow](docs/data-flow.zh-CN.md) · [Checkpoints and recovery](docs/checkpoint.zh-CN.md) · [Testing handbook](docs/testing.zh-CN.md)
+
 [中文说明](README.zh-CN.md) · [Execution status](docs/implementation-status.md) · [Scenario index](docs/test-strategy.md) · [Compatibility](docs/compatibility-matrix.md)
 
 An executable regression lab for lakehouse storage and data pipelines. A seeded mobility workload enters MySQL, Spark reads it through JDBC and commits Iceberg v2 tables to MinIO. A separate Spark process queries the tables, compares them with a deterministic oracle and checks that the catalog points to actual objects. The default workload has 1,000 orders. The first successful container acceptance run includes its test output and downloadable evidence. [CI run](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46607858667)
@@ -35,4 +37,4 @@ Open `artifacts/allure-report/index.html` through a local HTTP server. The first
 | Scale | Set `LAB_SIZE` and `LAB_SEED` in .env before first seed. 1K, 10K, 100K and 1M are valid sizes. Seeding refuses to mix populations on existing volumes. |
 | Stop / erase | `make down` keeps the data. `make reset` removes this Compose project's volumes. |
 
-Raw evidence lives under `artifacts/`. Examples captured during development are in [evidence](evidence). Review [known limits](docs/implementation-status.md) before interpreting a passing job. License selection is pending.
+Raw evidence lives under `artifacts/`. CI runs publish downloadable evidence artifacts. Review [known limits](docs/implementation-status.md) before interpreting a passing job. License selection is pending.
