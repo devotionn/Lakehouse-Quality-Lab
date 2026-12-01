@@ -1,14 +1,26 @@
-# 项目文档导航
+# 中文文档导航
 
-| 读者要解决的问题 | 文档 |
+| 学习与工程路径 | 阅读入口 |
 |---|---|
-| 从零启动、选运行模式、停机保留数据 | [中文版 README](../README.zh-CN.md) · [English README](../README.md) |
-| 理解组件、存储和提交边界 | [架构图与设计](architecture.md) · [技术选型](technology-selection.md) · [架构决策](adr/0001-local-first.md) |
-| 追踪一笔订单、复算经营指标 | [数据流程](data-flow.zh-CN.md) |
-| 判断是否可以重跑失败批次 | [检查点与恢复](checkpoint.zh-CN.md) |
-| 运行测试、定位失败、增加用例 | [测试手册](testing.zh-CN.md) · [场景追踪矩阵](test-strategy.md) · [CI 门禁](quality-gates.md) |
-| 确认某项能力是否已经跑过 | [实现状态](implementation-status.md) · [兼容性矩阵](compatibility-matrix.md) |
-| 了解目标或提交变更 | [需求](requirements.md) · [路线图](../ROADMAP.md) · [贡献指南](../CONTRIBUTING.md) · [安全说明](../SECURITY.md) |
-| 第二阶段扩展与故障证据 | [Phase 2 工程审计、跨引擎架构和恢复时序](phase2.md) |
-| 实际执行与原始证据 | [CI、JSON、Allure、JUnit 和 Benchmark 索引](evidence-index.md) |
-| 管理、治理和 AI | [API/SDK](api.md) · [Gravitino 权限](governance.md) · [真实 AI 评测](ai-evaluation.md) |
+| 01 项目概览 | [中文首页](../README.md) · [English](../README.en.md) |
+| 02 环境与快速启动 | [启动命令](../README.md#快速启动与完整运行) |
+| 03 出行业务与数据模型 | [数据流程](data-flow.zh-CN.md) |
+| 04 数仓分层 | [ODS/DWD/DWS/ADS](data-flow.zh-CN.md) |
+| 05 湖仓架构 | [架构](architecture.md) · [选型](technology-selection.md) · [ADR](adr/0001-local-first.md) |
+| 06 入湖与同步 | [数据流程](data-flow.zh-CN.md) |
+| 07 数据质量与对账 | [测试策略](test-strategy.md) |
+| 08 Iceberg 专项 | [测试手册](testing.zh-CN.md) · [测试源码](../tests/test_iceberg.py) |
+| 09 Paimon 专项 | [测试手册](testing.zh-CN.md) · [测试源码](../tests/test_paimon.py) |
+| 10 Doris / Kyuubi | [第二阶段](phase2.md) |
+| 11 CDC / Checkpoint | [检查点与恢复](checkpoint.zh-CN.md) |
+| 12 API / SDK | [接口说明](api.md) |
+| 13 治理与权限 | [Gravitino](governance.md) |
+| 14 分布式故障 | [第二阶段](phase2.md) |
+| 15 性能容量 | [证据索引](evidence-index.md) |
+| 16 AI 质量工程 | [AI 评测](ai-evaluation.md) |
+| 17 CI/CD | [质量门禁](quality-gates.md) · [需求](requirements.md) |
+| 18 真实验收 | [证据索引](evidence-index.md) |
+| 19 限制与路线图 | [实现状态](implementation-status.md) · [路线图](../ROADMAP.md) |
+| 20 术语与参考资料 | [术语表](glossary.zh-CN.md) · [版本矩阵](compatibility-matrix.md) |
+
+维护者：[贡献指南](../CONTRIBUTING.md) · [安全说明](../SECURITY.md) · [中文文档规范](documentation-standards.zh-CN.md)
