@@ -58,6 +58,10 @@ jobs:
         with:
           path: .cache/jars
           key: lql-jvm-v1-${{ hashFiles('config/jars.json','config/paimon-jars.json','config/kyuubi-jars.json') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/allure/commandline.zip
+          key: lql-allure-${{ hashFiles('scripts/report.py') }}
       - run: python -m pip install uv==0.13.9 && make doctor bootstrap up
       - name: Exercise the selected workload
         env:

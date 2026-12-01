@@ -24,3 +24,14 @@ jobs:
         with:
           path: .cache/jars
           key: lql-jvm-v1-${{ hashFiles('config/jars.json','config/paimon-jars.json','config/kyuubi-jars.json') }}
+      - uses: actions/cache/restore@v4
+        id: allure
+        with:
+          path: .cache/allure/commandline.zip
+          key: lql-allure-${{ hashFiles('scripts/report.py') }}
+      - run: python scripts/report.py --prepare
+      - if: steps.allure.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/allure/commandline.zip
+          key: lql-allure-${{ hashFiles('scripts/report.py') }}

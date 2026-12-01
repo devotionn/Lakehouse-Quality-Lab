@@ -28,7 +28,7 @@ def download(url: str, path: Path) -> None:
                 shutil.copyfileobj(source, output)
             return
         except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == 6:
+            if exc.code not in (404, 429, 500, 502, 503, 504) or attempt == 6:
                 raise
             retry_after = exc.headers.get("Retry-After", "")
             delay = min(90, int(retry_after)) if retry_after.isdigit() else min(60, 3 * 2**attempt)
