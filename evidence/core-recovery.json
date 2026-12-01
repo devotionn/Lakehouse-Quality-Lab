@@ -1,0 +1,48 @@
+{
+  "source": {
+    "run_id": 46703800202,
+    "job_id": 142844264811,
+    "artifact_id": 15517786912,
+    "commit": "d9bda2fad10e86a68d089c563ba07151279751d0"
+  },
+  "observations": {
+    "chaos-minio-678ac98fd5724e9f8ab00e116b90afb0.json": {
+      "service": "minio",
+      "observed_outage": "MaxRetryError",
+      "before": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 2018742903013356500
+      },
+      "after": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 2018742903013356500
+      },
+      "recovery_seconds": 5.961928640999986
+    },
+    "chaos-mysql-cd9d9cb0bbdd4e66b482efec28fb51cf.json": {
+      "service": "mysql",
+      "observed_outage": "OperationalError",
+      "before": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 2018742903013356500
+      },
+      "after": {
+        "n": 1000,
+        "cents": 4294500,
+        "keys": 1000,
+        "checkpoint": 0,
+        "snapshot": 2018742903013356500
+      },
+      "recovery_seconds": 6.401155968000012
+    }
+  }
+}

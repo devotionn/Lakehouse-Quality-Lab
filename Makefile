@@ -100,8 +100,10 @@ governance:
 	$(COMPOSE) --profile governance up -d gravitino
 	LAB_ARTIFACTS=artifacts/governance $(PT) tests/test_governance.py --junitxml=artifacts/governance/junit.xml --alluredir=artifacts/allure-results
 
-.PHONY: ai-observed ai-real
+.PHONY: ai-observed ai-real ai-local
 ai-observed:
 	$(PY) -m lakehouse_lab.ai_provider
 ai-real:
 	$(PY) -m lakehouse_lab.ai_provider --real
+ai-local:
+	bash scripts/local-ai.sh

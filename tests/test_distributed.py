@@ -2,6 +2,7 @@
 
 import json
 import os
+from pathlib import PurePosixPath
 import subprocess
 import time
 from uuid import uuid4
@@ -74,7 +75,7 @@ def events(directory):
                 yield json.loads(line)
 
 
-@pytest.mark.parametrize("case", ["executor", "worker", "shuffle"])
+@pytest.mark.parametrize("case", ["executor", "worker", "shuffle", "shuffle-fetch"])
 def test_distributed_reliability(case):
     wait_until(lambda: len(workers()) == 2)
     owned_worker("spark-worker-a")
@@ -129,10 +130,11 @@ def test_distributed_reliability(case):
         case,
     ]
     pid = None
+    index = None
     with (directory / "driver.log").open("w") as log:
         process = subprocess.Popen(args, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         try:
-            prefix = "map" if case == "shuffle" else "task"
+            prefix = "map" if case.startswith("shuffle") else "task"
 
             def ready():
                 if process.poll() is not None:
@@ -140,12 +142,35 @@ def test_distributed_reliability(case):
                 return (
                     list(directory.glob(prefix + "-spark-worker-a-*"))
                     and list(directory.glob(prefix + "-spark-worker-b-*"))
-                    and (case != "shuffle" or (directory / "shuffle-ready").exists())
+                    and (not case.startswith("shuffle") or (directory / "shuffle-ready").exists())
                 )
 
             wait_until(ready, 120)
             if case == "executor":
                 pid = kill_executor("spark-worker-a")
+            elif case == "shuffle-fetch":
+                # A single map partition ran on A in this dedicated Spark application.
+                # Temporarily misplace only its generated shuffle index, without
+                # touching warehouse files, other containers or the host filesystem.
+                marker = next(directory.glob("map-spark-worker-a-*"))
+                local_dir = marker.read_text().split(",")[0]
+                assert PurePosixPath(local_dir).is_relative_to("/tmp/lql-shuffle")
+                assert ".." not in PurePosixPath(local_dir).parts
+                candidates = compose(
+                    "exec",
+                    "-T",
+                    "spark-worker-a",
+                    "find",
+                    local_dir,
+                    "-type",
+                    "f",
+                    "-name",
+                    "shuffle_*_0.index",
+                ).splitlines()
+                assert len(candidates) == 1, candidates
+                index = candidates[0]
+                assert index.startswith("/tmp/lql-shuffle/") and index.endswith(".index")
+                compose("exec", "-T", "spark-worker-a", "mv", index, index + ".lql-backup")
             else:
                 compose("stop", "-t", "2", "spark-worker-a")
                 wait_until(lambda: len(workers()) == 1, 120)
@@ -164,6 +189,17 @@ def test_distributed_reliability(case):
             raise
         finally:
             (directory / "release").touch()
+            if index is not None:
+                compose(
+                    "exec",
+                    "-T",
+                    "spark-worker-a",
+                    "sh",
+                    "-c",
+                    'if test -f "$1.lql-backup" && ! test -e "$1"; then mv "$1.lql-backup" "$1"; fi',
+                    "restore-shuffle-index",
+                    index,
+                )
             if process.poll() is None:
                 process.terminate()
                 try:
@@ -171,7 +207,7 @@ def test_distributed_reliability(case):
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
-            if case != "executor":
+            if case in ("worker", "shuffle"):
                 compose("up", "-d", "spark-worker-a")
                 wait_until(lambda: len(workers()) == 2, 120)
     result = json.loads((directory / "result.json").read_text())
@@ -182,12 +218,15 @@ def test_distributed_reliability(case):
     reasons = [
         e.get("Task End Reason", {}) for e in event_rows if e.get("Event") == "SparkListenerTaskEnd"
     ]
-    assert removed, "No observed executor loss"
-    if case == "shuffle":
+    if case != "shuffle-fetch":
+        assert removed, "No observed executor loss"
+    if case.startswith("shuffle"):
         fetch_failed = any(x.get("Reason") == "FetchFailed" for x in reasons)
         maps = result["maps"]
         # Lost map output may be proactively recomputed, instead of causing a failed fetch.
         assert len(maps) > 2 or fetch_failed, maps
+        if case == "shuffle-fetch":
+            assert fetch_failed, "The missing index did not produce an actual FetchFailed event"
         result.update(fetch_failed=fetch_failed, map_execution_count=len(maps))
     evidence(
         "distributed-" + case,

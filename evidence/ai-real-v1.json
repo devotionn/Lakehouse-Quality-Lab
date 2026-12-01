@@ -1,0 +1,130 @@
+{
+  "source": {
+    "command": "make ai-local",
+    "runner": "local AMD64 CPU, threads=4, context=4096, seed=7, temperature=0",
+    "llama_cpp": "b12900 / 441d04598",
+    "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "hardware": {
+      "machine": "x86_64",
+      "cpu_count": 9
+    },
+    "cost_basis": "API token charge zero; host compute/energy cost not measured"
+  },
+  "observation": {
+    "dataset_version": "synthetic-dq-observations-v1",
+    "dataset_sha256": "136fc19b02261db8443885400992b7d5bd09aa938fad29c04eefdd71e9417d32",
+    "provider": "real_chat_completions",
+    "k": 3,
+    "metrics": {
+      "exact_match": 0,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "schema_valid": 0,
+      "unsupported_citation_rate": null,
+      "citation_coverage": 0,
+      "retrieval_recall_at_k": 0,
+      "mrr": 0,
+      "tool_call_accuracy": 0,
+      "root_cause_exact_match": 0,
+      "tool_execution_success": 0
+    },
+    "rows": [
+      {
+        "id": "amount",
+        "valid": false,
+        "unsupported_citations": [],
+        "prediction": {
+          "labels": [
+            "duplicate_delivery"
+          ],
+          "root_cause": [
+            "amount_range:count"
+          ],
+          "citations": [],
+          "ranking": [
+            "1"
+          ],
+          "tool": "inspect_samples",
+          "suggestion": "Check for duplicate delivery amounts in the 'amount_range' column."
+        },
+        "latency_seconds": 1.8486331970002539,
+        "model": "qwen2.5-0.5b-instruct-q4_k_m",
+        "input_tokens": 169,
+        "output_tokens": 67,
+        "tool_execution": {
+          "status": "rejected"
+        }
+      },
+      {
+        "id": "foreign_key",
+        "valid": false,
+        "unsupported_citations": [],
+        "prediction": {
+          "labels": [
+            "duplicate_delivery"
+          ],
+          "root_cause": [
+            "trip_fk"
+          ],
+          "citations": [],
+          "ranking": [
+            "trip_fk:count",
+            "trip_fk:sample:0"
+          ],
+          "tool": "inspect_samples",
+          "suggestion": "Review the data for duplicate entries in trip_fk.",
+          "observation_ids": [
+            "trip_fk:count",
+            "trip_fk:sample:0"
+          ]
+        },
+        "latency_seconds": 1.9912983869999152,
+        "model": "qwen2.5-0.5b-instruct-q4_k_m",
+        "input_tokens": 161,
+        "output_tokens": 92,
+        "tool_execution": {
+          "status": "rejected"
+        }
+      },
+      {
+        "id": "duplicate_cdc",
+        "valid": false,
+        "unsupported_citations": [],
+        "prediction": {
+          "labels": [
+            "duplicate_delivery"
+          ],
+          "root_cause": [
+            "delivery_seq:count",
+            "delivery_seq:sample:0"
+          ],
+          "citations": [],
+          "ranking": [
+            "delivery_seq:count",
+            "delivery_seq:sample:0"
+          ],
+          "tool": "inspect_samples",
+          "suggestion": "The synthetic data-quality report contains a duplicate delivery sequence.",
+          "observation_ids": [
+            "delivery_seq:count",
+            "delivery_seq:sample:0"
+          ]
+        },
+        "latency_seconds": 1.9546890470001017,
+        "model": "qwen2.5-0.5b-instruct-q4_k_m",
+        "input_tokens": 162,
+        "output_tokens": 103,
+        "tool_execution": {
+          "status": "rejected"
+        }
+      }
+    ],
+    "tokens": 754,
+    "cost": "0",
+    "requested_model": "qwen2.5-0.5b-instruct-q4_k_m",
+    "prompt_version": "v1_json_object",
+    "cost_basis": "configured price per million tokens; unknown if no price or usage"
+  }
+}

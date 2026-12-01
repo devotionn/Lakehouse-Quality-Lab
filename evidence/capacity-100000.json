@@ -1,0 +1,138 @@
+{
+  "source": {
+    "run_id": 46712237477,
+    "job_id": 142874560402,
+    "artifact_id": 15523732238,
+    "commit": "43febedeb5a3692e1f846f253afe42b2b98b90ea",
+    "original_file": "100000/capacity.json"
+  },
+  "measurement": {
+    "rows": 100000,
+    "seed": 7,
+    "rounds": 3,
+    "backend": "mysql-minio/local[2]",
+    "environment": {
+      "arch": "x86_64",
+      "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "python": "3.12.16",
+      "pyspark": "4.0.1",
+      "cpu_count": 4,
+      "cpu": [
+        "model name\t: Intel(R) Xeon(R) 6975P-C"
+      ],
+      "memory": [
+        "MemTotal:       16078392 kB"
+      ],
+      "cgroup_memory_limit": null,
+      "cgroup_cpu": null,
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)"
+    },
+    "resource_limits": {
+      "spark_driver": "1g",
+      "spark_threads": 2,
+      "mysql": "768MiB/1CPU",
+      "minio": "640MiB/1CPU"
+    },
+    "cache_policy": "first query after ingestion; repeat queries in same JVM; OS/object caches not cleared",
+    "before": {
+      "orders": 100000,
+      "gross_cents": 510050000,
+      "paid_cents": 437191515
+    },
+    "after": {
+      "orders": 100001,
+      "gross_cents": 510051684,
+      "paid_cents": 437193199
+    },
+    "snapshot_manifest": {
+      "slot": 1,
+      "format": 1,
+      "snapshots": {
+        "lab.ods.trips": 8561017311278155000,
+        "lab.ods.users": 8986076578691010000,
+        "lab.dwd.orders": 798711106206580900,
+        "lab.ods.cities": 6385604788751447000,
+        "lab.ods.orders": 8996805577992592000,
+        "lab.ods.drivers": 6321336335242281000,
+        "lab.dws.city_day": 1637877932761214500,
+        "lab.ods.payments": 8835519145015314000,
+        "lab.ods.vehicles": 744857309816483700,
+        "lab.ads.operations": 6202570591185526000,
+        "lab.dws.driver_day": 3421855749298876000,
+        "lab.ods.cdc_events": 8739587223074055000,
+        "lab.ods.gps_events": 1718499849190405000,
+        "lab.dwd.order_state": 430589232186934200
+      },
+      "watermark": 0
+    },
+    "files": {
+      "files": 1,
+      "bytes": 899657,
+      "small_file_ratio": 1
+    },
+    "process_before": {
+      "cpu_seconds": 6.92,
+      "rss_kib": 309680,
+      "read_bytes": 37527552,
+      "write_bytes": 112545792
+    },
+    "process_after": {
+      "cpu_seconds": 41.99,
+      "rss_kib": 989500,
+      "read_bytes": 45006848,
+      "write_bytes": 131801088
+    },
+    "raw": [
+      {
+        "operation": "seed_mysql",
+        "seconds": 3.3221645559999615,
+        "rows_per_second": 30100.8569305804
+      },
+      {
+        "operation": "actual_full_jdbc_ingestion",
+        "seconds": 10.738526520999983,
+        "rows_per_second": 9312.264564830435
+      },
+      {
+        "operation": "first_query",
+        "seconds": 0.23822757200002798,
+        "rows_per_second": null
+      },
+      {
+        "operation": "repeat_query",
+        "seconds": 0.11533747299995412,
+        "rows_per_second": null
+      },
+      {
+        "operation": "repeat_query",
+        "seconds": 0.10229442799999333,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.495327527000029,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.3110514100000046,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.23624938400001838,
+        "rows_per_second": null
+      },
+      {
+        "operation": "mock_cdc_replay",
+        "seconds": 3.834749082999963,
+        "rows_per_second": 1.5646395292455848
+      }
+    ],
+    "query_percentiles_seconds": {
+      "0.5": 0.11533747299995412,
+      "0.95": 0.23822757200002798,
+      "0.99": 0.23822757200002798
+    }
+  }
+}

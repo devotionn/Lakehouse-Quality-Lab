@@ -1,0 +1,179 @@
+{
+  "source": {
+    "command": "make ai-local",
+    "runner": "local AMD64 CPU, threads=4, context=4096, seed=7, temperature=0",
+    "llama_cpp": "b12900 / 441d04598",
+    "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "hardware": {
+      "machine": "x86_64",
+      "cpu_count": 9
+    },
+    "cost_basis": "API token charge zero; host compute/energy cost not measured"
+  },
+  "observation": {
+    "dataset_version": "synthetic-dq-observations-v1",
+    "dataset_sha256": "136fc19b02261db8443885400992b7d5bd09aa938fad29c04eefdd71e9417d32",
+    "provider": "real_chat_completions",
+    "k": 3,
+    "metrics": {
+      "exact_match": 0,
+      "precision": 0.375,
+      "recall": 1,
+      "f1": 0.5454545454545454,
+      "schema_valid": 1,
+      "unsupported_citation_rate": 1,
+      "citation_coverage": 0.6666666666666666,
+      "retrieval_recall_at_k": 0.6666666666666666,
+      "mrr": 0.3333333333333333,
+      "tool_call_accuracy": 1,
+      "root_cause_exact_match": 0.3333333333333333,
+      "tool_execution_success": 1
+    },
+    "rows": [
+      {
+        "id": "amount",
+        "valid": true,
+        "unsupported_citations": [],
+        "prediction": {
+          "labels": [
+            "invalid_fare",
+            "missing_reference",
+            "duplicate_delivery"
+          ],
+          "root_cause": "invalid_fare",
+          "citations": [],
+          "ranking": [
+            "amount_range:count",
+            "amount_range:sample:0",
+            "amount_range:count",
+            "amount_range:sample:0"
+          ],
+          "tool": {
+            "name": "inspect_samples",
+            "dataset": "orders"
+          },
+          "suggestion": "Inspect the samples for any discrepancies between the amount range and the actual values."
+        },
+        "latency_seconds": 2.9122182900000553,
+        "model": "qwen2.5-0.5b-instruct-q4_k_m",
+        "input_tokens": 191,
+        "output_tokens": 128,
+        "tool_execution": {
+          "status": "executed",
+          "rows": [
+            {
+              "id": "amount_range:sample:0",
+              "row": {
+                "amount_cents": -1,
+                "id": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "foreign_key",
+        "valid": true,
+        "unsupported_citations": [
+          "actual_observation_ids:1",
+          "sampled_row_ids:1"
+        ],
+        "prediction": {
+          "labels": [
+            "invalid_fare",
+            "missing_reference"
+          ],
+          "root_cause": "invalid_fare",
+          "citations": [
+            "actual_observation_ids:1",
+            "sampled_row_ids:1"
+          ],
+          "ranking": [
+            "trip_fk"
+          ],
+          "tool": {
+            "name": "inspect_samples",
+            "dataset": "orders"
+          },
+          "suggestion": "Inspect the sample row IDs to ensure they match the expected row IDs."
+        },
+        "latency_seconds": 2.9113909239999884,
+        "model": "qwen2.5-0.5b-instruct-q4_k_m",
+        "input_tokens": 183,
+        "output_tokens": 121,
+        "tool_execution": {
+          "status": "executed",
+          "rows": [
+            {
+              "id": "trip_fk:sample:0",
+              "row": {
+                "id": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "duplicate_cdc",
+        "valid": true,
+        "unsupported_citations": [
+          "Inspection of samples for missing references in CDC events dataset."
+        ],
+        "prediction": {
+          "labels": [
+            "invalid_fare",
+            "missing_reference",
+            "duplicate_delivery"
+          ],
+          "root_cause": "invalid_fare",
+          "citations": [
+            "Inspection of samples for missing references in CDC events dataset."
+          ],
+          "ranking": [
+            "delivery_seq:count",
+            "delivery_seq:sample:0"
+          ],
+          "tool": {
+            "name": "inspect_samples",
+            "dataset": "cdc_events"
+          },
+          "suggestion": "Inspect the samples for missing references in the CDC events dataset to identify any discrepancies between the observed and expected delivery sequences."
+        },
+        "latency_seconds": 2.9057105289998617,
+        "model": "qwen2.5-0.5b-instruct-q4_k_m",
+        "input_tokens": 184,
+        "output_tokens": 143,
+        "tool_execution": {
+          "status": "executed",
+          "rows": [
+            {
+              "id": "delivery_seq:sample:0",
+              "row": {
+                "seq": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "tokens": 950,
+    "cost": "0",
+    "requested_model": "qwen2.5-0.5b-instruct-q4_k_m",
+    "prompt_version": "v2_schema",
+    "cost_basis": "configured price per million tokens; unknown if no price or usage",
+    "delta": {
+      "exact_match": 0,
+      "precision": 0.375,
+      "recall": 1,
+      "f1": 0.5454545454545454,
+      "schema_valid": 1,
+      "citation_coverage": 0.6666666666666666,
+      "retrieval_recall_at_k": 0.6666666666666666,
+      "mrr": 0.3333333333333333,
+      "tool_call_accuracy": 1,
+      "root_cause_exact_match": 0.3333333333333333,
+      "tool_execution_success": 1
+    }
+  }
+}

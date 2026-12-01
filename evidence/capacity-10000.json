@@ -1,0 +1,138 @@
+{
+  "source": {
+    "run_id": 46713652421,
+    "job_id": 142879687822,
+    "artifact_id": 15524016014,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "10000/capacity.json"
+  },
+  "measurement": {
+    "rows": 10000,
+    "seed": 7,
+    "rounds": 3,
+    "backend": "mysql-minio/local[2]",
+    "environment": {
+      "arch": "x86_64",
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.12.16",
+      "pyspark": "4.0.1",
+      "cpu_count": 4,
+      "cpu": [
+        "model name\t: AMD EPYC 9V74 80-Core Processor"
+      ],
+      "memory": [
+        "MemTotal:       16367496 kB"
+      ],
+      "cgroup_memory_limit": null,
+      "cgroup_cpu": null,
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)"
+    },
+    "resource_limits": {
+      "spark_driver": "1g",
+      "spark_threads": 2,
+      "mysql": "768MiB/1CPU",
+      "minio": "640MiB/1CPU"
+    },
+    "cache_policy": "first query after ingestion; repeat queries in same JVM; OS/object caches not cleared",
+    "before": {
+      "orders": 10000,
+      "gross_cents": 51005000,
+      "paid_cents": 43722930
+    },
+    "after": {
+      "orders": 10001,
+      "gross_cents": 51006684,
+      "paid_cents": 43724614
+    },
+    "snapshot_manifest": {
+      "slot": 1,
+      "format": 1,
+      "snapshots": {
+        "lab.ods.trips": 159979064001723740,
+        "lab.ods.users": 8881460409916712000,
+        "lab.dwd.orders": 8518352309297909000,
+        "lab.ods.cities": 1216463940962885600,
+        "lab.ods.orders": 123385042080508130,
+        "lab.ods.drivers": 7870960647619735000,
+        "lab.dws.city_day": 6411716939595639000,
+        "lab.ods.payments": 8146894184498968000,
+        "lab.ods.vehicles": 1408290259868065500,
+        "lab.ads.operations": 1050200619491243900,
+        "lab.dws.driver_day": 2334151670796036600,
+        "lab.ods.cdc_events": 1371658942195463000,
+        "lab.ods.gps_events": 941579265037143300,
+        "lab.dwd.order_state": 2227558843733451300
+      },
+      "watermark": 0
+    },
+    "files": {
+      "files": 1,
+      "bytes": 80999,
+      "small_file_ratio": 1
+    },
+    "process_before": {
+      "cpu_seconds": 9.31,
+      "rss_kib": 311844,
+      "read_bytes": 38248448,
+      "write_bytes": 112545792
+    },
+    "process_after": {
+      "cpu_seconds": 44.61,
+      "rss_kib": 917036,
+      "read_bytes": 45268992,
+      "write_bytes": 119828480
+    },
+    "raw": [
+      {
+        "operation": "seed_mysql",
+        "seconds": 0.6195409669999776,
+        "rows_per_second": 16140.982651112337
+      },
+      {
+        "operation": "actual_full_jdbc_ingestion",
+        "seconds": 12.103916929999997,
+        "rows_per_second": 826.1788359778509
+      },
+      {
+        "operation": "first_query",
+        "seconds": 0.1931700130000138,
+        "rows_per_second": null
+      },
+      {
+        "operation": "repeat_query",
+        "seconds": 0.11913429599999859,
+        "rows_per_second": null
+      },
+      {
+        "operation": "repeat_query",
+        "seconds": 0.11888395799999785,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.4398638589999848,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.2657727090000037,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.20775397700001008,
+        "rows_per_second": null
+      },
+      {
+        "operation": "mock_cdc_replay",
+        "seconds": 3.49143850599998,
+        "rows_per_second": 1.7184893818662703
+      }
+    ],
+    "query_percentiles_seconds": {
+      "0.5": 0.11913429599999859,
+      "0.95": 0.1931700130000138,
+      "0.99": 0.1931700130000138
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879688432,
+    "artifact_id": 15522358883,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "live-cdc.json"
+  },
+  "observation": {
+    "feed": "mysql transactional triggers",
+    "before": {
+      "slot": 2,
+      "format": 1,
+      "snapshots": {
+        "lab.ods.trips": 772632259662272100,
+        "lab.ods.users": 8384479194330837000,
+        "lab.ods.cities": 8355175483941626000,
+        "lab.ods.orders": 1011953365922934900,
+        "lab.ods.drivers": 2236783673174421800,
+        "lab.ods.payments": 8024392850506394000,
+        "lab.ods.vehicles": 2531961440858733600,
+        "lab.ods.cdc_events": 2786640212170211000,
+        "lab.ods.gps_events": 1525322464527423200,
+        "lab.qa_2_dwd.orders": 8177054251271751000,
+        "lab.qa_2_dws.city_day": 2813088030435511300,
+        "lab.qa_2_ads.operations": 4057007128228532000,
+        "lab.qa_2_dws.driver_day": 4142208713566477300,
+        "lab.qa_2_dwd.order_state": 6781150056616350000
+      },
+      "watermark": 0
+    },
+    "after": {
+      "slot": 2,
+      "format": 1,
+      "snapshots": {
+        "lab.ods.trips": 772632259662272100,
+        "lab.ods.users": 8384479194330837000,
+        "lab.ods.cities": 8355175483941626000,
+        "lab.ods.orders": 1011953365922934900,
+        "lab.ods.drivers": 2236783673174421800,
+        "lab.ods.payments": 8024392850506394000,
+        "lab.ods.vehicles": 2531961440858733600,
+        "lab.ods.cdc_events": 2786640212170211000,
+        "lab.ods.gps_events": 1525322464527423200,
+        "lab.qa_2_dwd.orders": 4552003449467864000,
+        "lab.qa_2_dws.city_day": 5196045185952087000,
+        "lab.ods.live_cdc_events": 1106140061150217700,
+        "lab.qa_2_ads.operations": 1905594066681944800,
+        "lab.qa_2_dws.driver_day": 3174837454052006400,
+        "lab.qa_2_dwd.order_state": 2414871375513010000
+      },
+      "watermark": 4
+    },
+    "actual": [
+      1001,
+      4295277,
+      3686018
+    ],
+    "source": [
+      1001,
+      "4295277",
+      "3686018"
+    ],
+    "captured_ops": [
+      "I",
+      "U",
+      "D",
+      "I"
+    ]
+  }
+}

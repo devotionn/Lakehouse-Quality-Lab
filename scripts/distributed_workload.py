@@ -53,13 +53,15 @@ def main() -> None:
     n = 20000
     expected = n * (n - 1) // 2
     try:
-        if case == "shuffle":
+        if case in ("shuffle", "shuffle-fetch"):
 
             def map_rows(rows):
                 host = socket.gethostname()
                 ctx = TaskContext.get()
                 assert ctx is not None
-                (directory / f"map-{host}-{ctx.partitionId()}-{ctx.attemptNumber()}").touch()
+                (directory / f"map-{host}-{ctx.partitionId()}-{ctx.attemptNumber()}").write_text(
+                    os.environ["SPARK_LOCAL_DIRS"]
+                )
                 return ((value % 2, value) for value in rows)
 
             shuffle = sc.parallelize(range(n), 2).mapPartitions(map_rows).partitionBy(2)

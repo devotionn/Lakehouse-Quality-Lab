@@ -1,0 +1,14 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879688408,
+    "artifact_id": 15522769265,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "doris/doris-timeout.json"
+  },
+  "observation": {
+    "elapsed_seconds": 1.0421052329999725,
+    "error": "(1105, 'errcode = 2, detailmessage = query timeout')",
+    "connection_reusable": true
+  }
+}

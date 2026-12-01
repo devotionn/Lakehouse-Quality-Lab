@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from lakehouse_lab.api import create_app
+from lakehouse_lab.api import create_app, JobStore, JobRequest
 from lakehouse_lab.sdk import LabClient
 
 pytestmark = pytest.mark.unit
@@ -110,3 +110,25 @@ def test_sdk_transport_retry():
         a = LabClient("http://lab", "token", client=c, sleep=lambda _: None)
         assert a.submit("ingest", key="same")["id"] == "job"
     assert calls == ["same", "same"]
+
+
+def test_durable_restart_recovery(tmp_path):
+    store = JobStore(tmp_path)
+    request = JobRequest(operation="ingest")
+    first, created = store.submit(request, "first", None)
+    assert created
+    store.transition(first["id"], "queued", "running")
+    second, _ = store.submit(request, "second", None)
+    third, _ = store.submit(request, "third", None)
+    store.transition(third["id"], "queued", "running")
+    store.transition(third["id"], "running", "succeeded")
+
+    reopened = JobStore(tmp_path)
+    reopened.recover()
+    assert reopened.get(first["id"])["state"] == "interrupted"
+    assert reopened.get(second["id"])["state"] == "interrupted"
+    assert reopened.get(third["id"])["state"] == "succeeded"
+    again, created = reopened.submit(request, "first", None)
+    assert not created and again["id"] == first["id"]
+    with pytest.raises(RuntimeError):
+        reopened.transition(first["id"], "queued", "running")

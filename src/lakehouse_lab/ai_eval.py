@@ -49,7 +49,7 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
     if predictions is not None and set(actual) != set(ids):
         raise ValueError("Prediction case ids differ from golden ids")
     tp = fp = fn = exact = schema = tools = unsupported = claims = 0
-    causes = cause_correct = 0
+    causes = cause_correct = citation_cases = 0
     recallk = mrr = 0.0
     details = []
     for case in dataset["cases"]:
@@ -65,6 +65,7 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
         fn += len(expected - predicted)
         exact += ok and predicted == expected
         citations = set(p["citations"]) if ok else set()
+        citation_cases += bool(citations)
         bad = citations - set(case["input"]["evidence"])
         unsupported += len(bad)
         claims += len(citations)
@@ -100,6 +101,7 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
             "f1": 2 * precision * recall / (precision + recall) if precision + recall else 0,
             "schema_valid": schema / n,
             "unsupported_citation_rate": unsupported / claims if claims else None,
+            "citation_coverage": citation_cases / n,
             "retrieval_recall_at_k": recallk / n,
             "mrr": mrr / n,
             "tool_call_accuracy": tools / n,

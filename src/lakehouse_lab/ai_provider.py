@@ -24,6 +24,28 @@ CASES = [
     ("foreign_key", "trip_fk", "missing_reference"),
     ("duplicate_cdc", "delivery_seq", "duplicate_delivery"),
 ]
+LABELS = [case[2] for case in CASES]
+TRIAGE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "labels": {"type": "array", "items": {"type": "string", "enum": LABELS}},
+        "root_cause": {"type": "string", "enum": LABELS},
+        "citations": {"type": "array", "items": {"type": "string"}},
+        "ranking": {"type": "array", "items": {"type": "string"}},
+        "tool": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "name": {"type": "string", "enum": ["inspect_samples"]},
+                "dataset": {"type": "string"},
+            },
+            "required": ["name", "dataset"],
+        },
+        "suggestion": {"type": "string"},
+    },
+    "required": ["labels", "root_cause", "citations", "ranking", "tool", "suggestion"],
+}
 
 
 def build_gold(output: Path) -> Path:
@@ -87,7 +109,15 @@ def build_gold(output: Path) -> Path:
 
 
 class ChatProvider:
-    def __init__(self, base: str, model: str, key: str, *, client: httpx.Client | None = None):
+    def __init__(
+        self,
+        base: str,
+        model: str,
+        key: str,
+        *,
+        client: httpx.Client | None = None,
+        schema_mode: bool = True,
+    ):
         url = urlparse(base)
         if url.scheme != "https" and not (
             url.scheme == "http" and url.hostname in {"127.0.0.1", "localhost", "::1"}
@@ -98,7 +128,11 @@ class ChatProvider:
         self.endpoint = base.rstrip("/") + "/chat/completions"
         self.model = model
         self.key = key
-        self.client = client or httpx.Client(timeout=httpx.Timeout(90, connect=10))
+        self.schema_mode = schema_mode
+        self.client = client or httpx.Client(
+            timeout=httpx.Timeout(90, connect=10),
+            trust_env=url.hostname not in {"127.0.0.1", "localhost", "::1"},
+        )
         self.owned = client is None
 
     def close(self):
@@ -113,6 +147,23 @@ class ChatProvider:
             "tool (name inspect_samples, dataset from input), suggestion (string). "
             "Never invent an observation. Rank relevant sampled rows first."
         )
+        if self.schema_mode:
+            prompt = (
+                "You are triaging a synthetic data quality report. "
+                "Choose exactly one label: invalid_fare for a negative fare; "
+                "missing_reference for a missing referenced trip; duplicate_delivery for a repeated CDC offset. "
+                "Use the same label in labels and root_cause. Cite actual observation IDs; put sampled row IDs first "
+                "in ranking. Set tool to an object with name inspect_samples and dataset exactly equal to input.dataset. "
+                "Give one concrete investigation suggestion. Return the JSON object."
+            )
+        shape = (
+            {
+                "type": "json_schema",
+                "json_schema": {"name": "quality_triage", "strict": True, "schema": TRIAGE_SCHEMA},
+            }
+            if self.schema_mode
+            else {"type": "json_object"}
+        )
         started = time.monotonic()
         response = self.client.post(
             self.endpoint,
@@ -123,7 +174,7 @@ class ChatProvider:
                     {"role": "system", "content": prompt},
                     {"role": "user", "content": json.dumps(case)},
                 ],
-                "response_format": {"type": "json_object"},
+                "response_format": shape,
                 "max_tokens": 600,
             },
         )
@@ -161,8 +212,24 @@ def evaluate_provider(
     result = evaluate(path, predictions)
     result["provider"] = "real_chat_completions"
     result["requested_model"] = provider.model
+    result["prompt_version"] = "v2_schema" if provider.schema_mode else "v1_json_object"
+    inputs = {case["id"]: case["input"] for case in json.loads(path.read_text())["cases"]}
     for row in result["rows"]:
         row.update(timings[row["id"]])
+        source = inputs[row["id"]]
+        prediction = row["prediction"]
+        # Only dispatch an approved read-only inspection of this fixture.
+        tool = prediction.get("tool") if isinstance(prediction, dict) else None
+        if tool == {"name": "inspect_samples", "dataset": source["dataset"]}:
+            row["tool_execution"] = {
+                "status": "executed",
+                "rows": [x for x in source["observations"] if "row" in x],
+            }
+        else:
+            row["tool_execution"] = {"status": "rejected"}
+    result["metrics"]["tool_execution_success"] = sum(
+        row["tool_execution"]["status"] == "executed" for row in result["rows"]
+    ) / len(result["rows"])
     fully_counted = all(
         isinstance(row["input_tokens"], int) and isinstance(row["output_tokens"], int)
         for row in timings.values()
@@ -193,7 +260,10 @@ def main():
     path = build_gold(Path("artifacts/ai-observed-gold.json"))
     if args.real:
         provider = ChatProvider(
-            os.environ["LAB_AI_API_BASE"], os.environ["LAB_AI_MODEL"], os.environ["LAB_AI_API_KEY"]
+            os.environ["LAB_AI_API_BASE"],
+            os.environ["LAB_AI_MODEL"],
+            os.environ["LAB_AI_API_KEY"],
+            schema_mode=os.getenv("LAB_AI_STRUCTURED_MODE", "schema") == "schema",
         )
 
         def configured_price(key: str) -> Decimal | None:

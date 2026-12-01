@@ -1,0 +1,30 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879688065,
+    "artifact_id": 15522628649,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "kyuubi/kyuubi-jdbc.json"
+  },
+  "observation": {
+    "checks": [
+      "PASS Spark SQL version 4.0.1",
+      "PASS Separate Spark engines",
+      "PASS Session-local view",
+      "PASS View absent from independent session",
+      "PASS Concurrent Iceberg query",
+      "PASS Concurrent Iceberg query",
+      "PASS Server reported cancel: 01000",
+      "PASS Server query timeout",
+      "PASS Iceberg count and gross cents",
+      "PASS New engine after connection close",
+      "PASS Iceberg count and gross cents"
+    ],
+    "spark": {
+      "n": 1000,
+      "gross_cents": 4294500
+    },
+    "exit_code": 0,
+    "elapsed_seconds": 42.65699936200002
+  }
+}

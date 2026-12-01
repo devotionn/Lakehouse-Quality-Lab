@@ -1,0 +1,46 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879688324,
+    "artifact_id": 15523208889,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "distributed/distributed-worker.json"
+  },
+  "observation": {
+    "scenario": "worker",
+    "executor_pid": null,
+    "removed": [
+      "1",
+      "2",
+      "3"
+    ],
+    "result": {
+      "tasks": [
+        [
+          0,
+          1,
+          "spark-worker-b",
+          10000,
+          49995000
+        ],
+        [
+          1,
+          0,
+          "spark-worker-b",
+          10000,
+          149995000
+        ]
+      ],
+      "rows": {
+        "n": 20000,
+        "total": 199990000,
+        "keys": 20000
+      },
+      "master": "spark://spark-master:7077",
+      "application_id": "app-20261201182600-0001",
+      "case": "worker"
+    },
+    "backend": "standalone",
+    "event_log": "artifacts/distributed/worker-b1e26b2188/events"
+  }
+}

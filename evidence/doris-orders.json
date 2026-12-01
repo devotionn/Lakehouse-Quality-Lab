@@ -1,0 +1,44 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879688408,
+    "artifact_id": 15522769265,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "doris/doris-orders.json"
+  },
+  "observation": {
+    "spark": [
+      [
+        1000,
+        4294500,
+        1000
+      ]
+    ],
+    "doris": [
+      [
+        [
+          1000,
+          4294500,
+          1000
+        ]
+      ],
+      [
+        [
+          1000,
+          4294500,
+          1000
+        ]
+      ],
+      [
+        [
+          1000,
+          4294500,
+          1000
+        ]
+      ]
+    ],
+    "field_rows_compared": 1000,
+    "stable_publication": true,
+    "concurrent_sessions": 3
+  }
+}

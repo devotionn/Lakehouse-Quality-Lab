@@ -1,0 +1,125 @@
+{
+  "source": {
+    "command": "make ai-local",
+    "runner": "local AMD64 CPU, threads=4, context=4096, seed=7, temperature=0",
+    "llama_cpp": "b12900 / 441d04598",
+    "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "hardware": {
+      "machine": "x86_64",
+      "cpu_count": 9
+    },
+    "cost_basis": "API token charge zero; host compute/energy cost not measured"
+  },
+  "observation": {
+    "cases": [
+      {
+        "id": "amount",
+        "input": {
+          "dataset": "orders",
+          "evidence": [
+            "amount_range:count",
+            "amount_range:sample:0"
+          ],
+          "observations": [
+            {
+              "id": "amount_range:count",
+              "mismatch_count": 1,
+              "status": "FAIL"
+            },
+            {
+              "id": "amount_range:sample:0",
+              "row": {
+                "amount_cents": -1,
+                "id": 1
+              }
+            }
+          ],
+          "rule": "amount_range"
+        },
+        "labels": [
+          "invalid_fare"
+        ],
+        "relevant": [
+          "amount_range:sample:0"
+        ],
+        "root_cause": "invalid_fare",
+        "tool": {
+          "dataset": "orders",
+          "name": "inspect_samples"
+        }
+      },
+      {
+        "id": "foreign_key",
+        "input": {
+          "dataset": "orders",
+          "evidence": [
+            "trip_fk:count",
+            "trip_fk:sample:0"
+          ],
+          "observations": [
+            {
+              "id": "trip_fk:count",
+              "mismatch_count": 1,
+              "status": "FAIL"
+            },
+            {
+              "id": "trip_fk:sample:0",
+              "row": {
+                "id": 1
+              }
+            }
+          ],
+          "rule": "trip_fk"
+        },
+        "labels": [
+          "missing_reference"
+        ],
+        "relevant": [
+          "trip_fk:sample:0"
+        ],
+        "root_cause": "missing_reference",
+        "tool": {
+          "dataset": "orders",
+          "name": "inspect_samples"
+        }
+      },
+      {
+        "id": "duplicate_cdc",
+        "input": {
+          "dataset": "cdc_events",
+          "evidence": [
+            "delivery_seq:count",
+            "delivery_seq:sample:0"
+          ],
+          "observations": [
+            {
+              "id": "delivery_seq:count",
+              "mismatch_count": 1,
+              "status": "FAIL"
+            },
+            {
+              "id": "delivery_seq:sample:0",
+              "row": {
+                "seq": 1
+              }
+            }
+          ],
+          "rule": "delivery_seq"
+        },
+        "labels": [
+          "duplicate_delivery"
+        ],
+        "relevant": [
+          "delivery_seq:sample:0"
+        ],
+        "root_cause": "duplicate_delivery",
+        "tool": {
+          "dataset": "cdc_events",
+          "name": "inspect_samples"
+        }
+      }
+    ],
+    "version": "synthetic-dq-observations-v1"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879687554,
+    "artifact_id": 15522238780,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "governance/metadata-governance.json"
+  },
+  "observation": {
+    "catalog": "source",
+    "namespace": "lab",
+    "before_columns": [
+      "id",
+      "amount"
+    ],
+    "after_columns": [
+      "id",
+      "amount",
+      "note"
+    ],
+    "cross_tenant_status": 403,
+    "invalid_auth_status": 401,
+    "reader_modify_status": 403,
+    "usage": {
+      "experimental": true,
+      "tenant": "tenant_a_fae0231907",
+      "run_id": "fae0231907",
+      "query_seconds": "0.10983752600003527",
+      "scanned_bytes": null,
+      "stored_bytes": null,
+      "hypothetical_compute_cost": "0.00010983752600003527",
+      "hypothetical_scan_cost": null,
+      "total_cost": null
+    }
+  }
+}

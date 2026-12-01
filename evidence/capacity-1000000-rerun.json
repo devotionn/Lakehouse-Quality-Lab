@@ -1,0 +1,138 @@
+{
+  "source": {
+    "run_id": 46713652421,
+    "job_id": 142879687721,
+    "artifact_id": 15524041082,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "1000000/capacity.json"
+  },
+  "measurement": {
+    "rows": 1000000,
+    "seed": 7,
+    "rounds": 3,
+    "backend": "mysql-minio/local[2]",
+    "environment": {
+      "arch": "x86_64",
+      "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "python": "3.12.16",
+      "pyspark": "4.0.1",
+      "cpu_count": 4,
+      "cpu": [
+        "model name\t: Intel(R) Xeon(R) 6975P-C"
+      ],
+      "memory": [
+        "MemTotal:       16078388 kB"
+      ],
+      "cgroup_memory_limit": null,
+      "cgroup_cpu": null,
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)"
+    },
+    "resource_limits": {
+      "spark_driver": "1g",
+      "spark_threads": 2,
+      "mysql": "768MiB/1CPU",
+      "minio": "640MiB/1CPU"
+    },
+    "cache_policy": "first query after ingestion; repeat queries in same JVM; OS/object caches not cleared",
+    "before": {
+      "orders": 1000000,
+      "gross_cents": 5100500000,
+      "paid_cents": 4371850021
+    },
+    "after": {
+      "orders": 1000001,
+      "gross_cents": 5100501684,
+      "paid_cents": 4371851705
+    },
+    "snapshot_manifest": {
+      "slot": 1,
+      "format": 1,
+      "snapshots": {
+        "lab.ods.trips": 7266040951765388000,
+        "lab.ods.users": 2507913396158292500,
+        "lab.dwd.orders": 7616900294523866000,
+        "lab.ods.cities": 8244504570104904000,
+        "lab.ods.orders": 9005341011393202000,
+        "lab.ods.drivers": 1474466657044826400,
+        "lab.dws.city_day": 7694409468544118000,
+        "lab.ods.payments": 938447820460964100,
+        "lab.ods.vehicles": 6780909531797126000,
+        "lab.ads.operations": 6355409878521246000,
+        "lab.dws.driver_day": 5751623982945555000,
+        "lab.ods.cdc_events": 985595092829755600,
+        "lab.ods.gps_events": 5791542264340701000,
+        "lab.dwd.order_state": 8137361631015683000
+      },
+      "watermark": 0
+    },
+    "files": {
+      "files": 2,
+      "bytes": 7663437,
+      "small_file_ratio": 0
+    },
+    "process_before": {
+      "cpu_seconds": 6.73,
+      "rss_kib": 318004,
+      "read_bytes": 37527552,
+      "write_bytes": 112545792
+    },
+    "process_after": {
+      "cpu_seconds": 57.13,
+      "rss_kib": 1556516,
+      "read_bytes": 45199360,
+      "write_bytes": 402378752
+    },
+    "raw": [
+      {
+        "operation": "seed_mysql",
+        "seconds": 32.18335777200002,
+        "rows_per_second": 31071.959833539004
+      },
+      {
+        "operation": "actual_full_jdbc_ingestion",
+        "seconds": 17.578002295000005,
+        "rows_per_second": 56889.28600745752
+      },
+      {
+        "operation": "first_query",
+        "seconds": 0.17789831300001424,
+        "rows_per_second": null
+      },
+      {
+        "operation": "repeat_query",
+        "seconds": 0.18207410399998025,
+        "rows_per_second": null
+      },
+      {
+        "operation": "repeat_query",
+        "seconds": 0.10939730100000133,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.9542159529999594,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.8039847770000392,
+        "rows_per_second": null
+      },
+      {
+        "operation": "three_table_join",
+        "seconds": 0.6102197989999922,
+        "rows_per_second": null
+      },
+      {
+        "operation": "mock_cdc_replay",
+        "seconds": 5.105552302999968,
+        "rows_per_second": 1.1751911730439946
+      }
+    ],
+    "query_percentiles_seconds": {
+      "0.5": 0.17789831300001424,
+      "0.95": 0.18207410399998025,
+      "0.99": 0.18207410399998025
+    }
+  }
+}

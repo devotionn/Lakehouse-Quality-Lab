@@ -15,6 +15,9 @@ keys, money, checkpoint and snapshot after the real service interruption.
 | [main full-suite regression](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46704866245/job/142848096915) | d4edf30b64c8e2c53837094370dfc85dfd669239 | Verified |
 | [Phase 2 initial setup](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46710190944) | d94140c93f9a0bfd5db947f198f63cc223bf1164 | Failed before ingestion: Make evaluated .env before bootstrap |
 | [Second run](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46710818627) | d4bc6162c309e0caa8f8911cb9c01d32c0422c03 | API verified; Doris 2/3, epoch representation difference; Kyuubi invalid timeout format; standalone output permissions and shuffle failure |
+| [Third run](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46712237465) | 43febedeb5a3692e1f846f253afe42b2b98b90ea | Doris, HTTP API and trigger CDC passed; concurrent Kyuubi used the same embedded Derby directory; Spark workers shared a host address, confusing local shuffle reads |
+| [Phase 2 verified matrix](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527) | e3a4843f03cb854b2155c41080aed43b4234d303 | All six workloads passed. Kyuubi uses an in-memory session catalog with external Iceberg; distributed services use unique bridge addresses |
+| [Capacity](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652421) | e3a4843f03cb854b2155c41080aed43b4234d303 | All three populations passed; earlier 10K retry addressed transient Maven HTTP 429 |
 
 Reproduce the original core scope using `make bootstrap`, `make up`,
 `make suite MODE=full` and `make report`. The AMD64 persistence job calls
@@ -34,9 +37,13 @@ Each optional workload runs against an independently seeded CI runner.
 | make live-cdc | src/lakehouse_lab/live_cdc.py and tests/test_live_cdc.py | artifacts/live-cdc.xml, live-cdc.json |
 | make manifest | src/lakehouse_lab/publication.py | current-publication.json |
 | make capacity LAB_SIZE=10000 | Actual JDBC source, Iceberg publication and timed queries; fresh volumes | artifacts/capacity/10000 |
+| make governance | Gravitino Basic authentication, catalog discovery and RBAC | artifacts/governance |
+| make ai-local | Checksum-pinned real local model and regression comparison | artifacts/ai-real-v1.json and ai-real-v2.json |
+
+[Read the durable evidence index](evidence-index.md).
 
 Optional services have separate profiles. Stop all active profiles using
-`docker compose --profile doris --profile kyuubi --profile distributed down`.
+`docker compose --profile doris --profile kyuubi --profile distributed --profile governance down`.
 The standalone topology uses separate Docker bridge-network hosts so block managers do not confuse worker-local storage; only the master UI is bound to loopback.
 
 ## Cross-engine read path

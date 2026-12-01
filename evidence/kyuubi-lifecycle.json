@@ -1,0 +1,12 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879688065,
+    "artifact_id": 15522628649,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "kyuubi/kyuubi-lifecycle.json"
+  },
+  "observation": {
+    "remaining_spark_engine_processes": 0
+  }
+}

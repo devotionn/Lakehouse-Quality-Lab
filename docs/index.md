@@ -10,3 +10,5 @@
 | 确认某项能力是否已经跑过 | [实现状态](implementation-status.md) · [兼容性矩阵](compatibility-matrix.md) |
 | 了解目标或提交变更 | [需求](requirements.md) · [路线图](../ROADMAP.md) · [贡献指南](../CONTRIBUTING.md) · [安全说明](../SECURITY.md) |
 | 第二阶段扩展与故障证据 | [Phase 2 工程审计、跨引擎架构和恢复时序](phase2.md) |
+| 实际执行与原始证据 | [CI、JSON、Allure、JUnit 和 Benchmark 索引](evidence-index.md) |
+| 管理、治理和 AI | [API/SDK](api.md) · [Gravitino 权限](governance.md) · [真实 AI 评测](ai-evaluation.md) |

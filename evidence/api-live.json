@@ -1,0 +1,74 @@
+{
+  "source": {
+    "run_id": 46713652527,
+    "job_id": 142879688213,
+    "artifact_id": 15521538705,
+    "commit": "e3a4843f03cb854b2155c41080aed43b4234d303",
+    "original_file": "api-live.json"
+  },
+  "observation": {
+    "ingest": {
+      "id": "8c09ef17cc474117aeb8f7a225b04632",
+      "request": {
+        "operation": "ingest",
+        "high": null,
+        "table": null,
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": null,
+      "created": 1796149417.0632482,
+      "updated": 1796149420.7421184
+    },
+    "snapshot": {
+      "id": "5630a227f32b47eb8d800931202bb0f8",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": null,
+      "created": 1796149420.8742125,
+      "updated": 1796149427.5554366
+    },
+    "rules": {
+      "row_count": "PASS",
+      "order_pk": "PASS",
+      "schema_money": "PASS",
+      "fields": "PASS",
+      "partition_totals": "PASS",
+      "distribution": "PASS",
+      "business": "PASS"
+    },
+    "retry": {
+      "id": "0f5ac3aed97d4a22a5d7f48dccc002ec",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 300
+      },
+      "state": "succeeded",
+      "parent_id": "5630a227f32b47eb8d800931202bb0f8",
+      "created": 1796149437.1098268,
+      "updated": 1796149443.843753
+    },
+    "snapshot_id": 3982628224639804400,
+    "timeout": {
+      "id": "048ee4f628044f47ba0741171da06a58",
+      "request": {
+        "operation": "snapshot",
+        "high": null,
+        "table": "lab.ods.orders",
+        "timeout": 1
+      },
+      "state": "timed_out",
+      "parent_id": null,
+      "created": 1796149443.9534893,
+      "updated": 1796149444.9600883
+    },
+    "transport": "loopback TCP / Uvicorn"
+  }
+}
