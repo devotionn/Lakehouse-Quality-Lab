@@ -11,6 +11,7 @@ local model runs. Each has its source execution identifiers.
 | Kyuubi | [1 Pytest, 11 JDBC checks](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527/job/142879688065) | [JDBC](../evidence/kyuubi-jdbc.json), [lifecycle](../evidence/kyuubi-lifecycle.json) |
 | API | [1 live HTTP test](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527/job/142879688213) | [Real API jobs and timeout](../evidence/api-live.json) |
 | Standalone | [3 recovery tests](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527/job/142879688324) | [Executor](../evidence/distributed-executor.json), [worker](../evidence/distributed-worker.json), [shuffle](../evidence/distributed-shuffle.json) |
+| Standalone FetchFailed | [4 recovery tests](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46716172899/job/142888724684), 1e0cf759f571fc2ca5f271ab7965af65de4dbf74 | [FetchFailed events, retried stages and exact persisted totals](../evidence/distributed-shuffle-fetch.json) |
 | Trigger CDC / publication | [1 passed](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527/job/142879688432) | [Exact source and Iceberg publication](../evidence/live-cdc.json) |
 | Gravitino | [1 passed](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527/job/142879687554) | [Schema, RBAC and usage](../evidence/metadata-governance.json) |
 

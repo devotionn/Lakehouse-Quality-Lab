@@ -227,6 +227,19 @@ def test_distributed_reliability(case):
         assert len(maps) > 2 or fetch_failed, maps
         if case == "shuffle-fetch":
             assert fetch_failed, "The missing index did not produce an actual FetchFailed event"
+            stage_retries = [
+                {
+                    "stage_id": e["Stage Info"]["Stage ID"],
+                    "attempt": e["Stage Info"]["Stage Attempt ID"],
+                }
+                for e in event_rows
+                if e.get("Event") == "SparkListenerStageSubmitted"
+                and e["Stage Info"]["Stage Attempt ID"] > 0
+            ]
+            assert stage_retries and len(maps) > 2, (
+                "FetchFailed must cause actual task recomputation"
+            )
+            result["stage_retries"] = stage_retries
         result.update(fetch_failed=fetch_failed, map_execution_count=len(maps))
     evidence(
         "distributed-" + case,

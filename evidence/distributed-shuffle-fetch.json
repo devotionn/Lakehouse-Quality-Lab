@@ -1,0 +1,85 @@
+{
+  "source": {
+    "run_id": 46716172899,
+    "job_id": 142888724684,
+    "artifact_id": 15523879647,
+    "commit": "1e0cf759f571fc2ca5f271ab7965af65de4dbf74",
+    "event_log": "distributed/shuffle-fetch-d58ad76c83/events/app-20261201183810-0003"
+  },
+  "observation": {
+    "scenario": "shuffle-fetch",
+    "executor_pid": null,
+    "removed": [],
+    "result": {
+      "before": 199990000,
+      "after": 199990000,
+      "maps": [
+        "map-spark-worker-a-1-0",
+        "map-spark-worker-b-0-0"
+      ],
+      "rows": {
+        "n": 20000,
+        "total": 199990000,
+        "keys": 20000
+      },
+      "master": "spark://spark-master:7077",
+      "application_id": "app-20261201183810-0003",
+      "case": "shuffle-fetch",
+      "fetch_failed": true,
+      "map_execution_count": 2
+    },
+    "backend": "standalone",
+    "event_log": "artifacts/distributed/shuffle-fetch-d58ad76c83/events"
+  },
+  "event_log_excerpt": {
+    "fetch_failures": [
+      {
+        "stage_id": 3,
+        "stage_attempt": 0,
+        "reason": {
+          "Reason": "FetchFailed",
+          "Block Manager Address": {
+            "Executor ID": "0",
+            "Host": "spark-worker-a",
+            "Port": 39093
+          },
+          "Shuffle ID": 0,
+          "Map ID": 1,
+          "Map Index": 1,
+          "Reduce ID": 1
+        },
+        "exception_type": "org.apache.spark.shuffle.FetchFailedException"
+      },
+      {
+        "stage_id": 3,
+        "stage_attempt": 0,
+        "reason": {
+          "Reason": "FetchFailed",
+          "Block Manager Address": {
+            "Executor ID": "0",
+            "Host": "spark-worker-a",
+            "Port": 39093
+          },
+          "Shuffle ID": 0,
+          "Map ID": 1,
+          "Map Index": 1,
+          "Reduce ID": 0
+        },
+        "exception_type": "org.apache.spark.shuffle.FetchFailedException"
+      }
+    ],
+    "retried_stages": [
+      {
+        "stage_id": 2,
+        "attempt": 1,
+        "tasks": 1
+      },
+      {
+        "stage_id": 3,
+        "attempt": 1,
+        "tasks": 2
+      }
+    ]
+  },
+  "note": "Older marker filenames deduplicated repeated stage attempts on the same worker; event log is authoritative for retries."
+}

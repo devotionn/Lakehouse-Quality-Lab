@@ -59,7 +59,7 @@ def main() -> None:
                 host = socket.gethostname()
                 ctx = TaskContext.get()
                 assert ctx is not None
-                (directory / f"map-{host}-{ctx.partitionId()}-{ctx.attemptNumber()}").write_text(
+                (directory / f"map-{host}-{ctx.partitionId()}-{ctx.taskAttemptId()}").write_text(
                     os.environ["SPARK_LOCAL_DIRS"]
                 )
                 return ((value % 2, value) for value in rows)

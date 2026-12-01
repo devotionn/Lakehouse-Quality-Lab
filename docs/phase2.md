@@ -18,6 +18,7 @@ keys, money, checkpoint and snapshot after the real service interruption.
 | [Third run](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46712237465) | 43febedeb5a3692e1f846f253afe42b2b98b90ea | Doris, HTTP API and trigger CDC passed; concurrent Kyuubi used the same embedded Derby directory; Spark workers shared a host address, confusing local shuffle reads |
 | [Phase 2 verified matrix](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652527) | e3a4843f03cb854b2155c41080aed43b4234d303 | All six workloads passed. Kyuubi uses an in-memory session catalog with external Iceberg; distributed services use unique bridge addresses |
 | [Capacity](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46713652421) | e3a4843f03cb854b2155c41080aed43b4234d303 | All three populations passed; earlier 10K retry addressed transient Maven HTTP 429 |
+| [Strict standalone reliability](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46716172899/job/142888724684) | 1e0cf759f571fc2ca5f271ab7965af65de4dbf74 | 4 passed. A synthetic shuffle index loss produced actual FetchFailed events, retried stage attempts and exact persisted Iceberg totals. The same overall run had a separate Doris bootstrap HTTP 429; shared pinned-JAR preparation introduced afterward. |
 
 Reproduce the original core scope using `make bootstrap`, `make up`,
 `make suite MODE=full` and `make report`. The AMD64 persistence job calls
@@ -45,6 +46,15 @@ Each optional workload runs against an independently seeded CI runner.
 Optional services have separate profiles. Stop all active profiles using
 `docker compose --profile doris --profile kyuubi --profile distributed --profile governance down`.
 The standalone topology uses separate Docker bridge-network hosts so block managers do not confuse worker-local storage; only the master UI is bound to loopback.
+
+The shuffle recovery workload has two contracts. Worker loss invalidates a map
+output and can proactively recompute it. The strict missing-index exercise
+temporarily moves the single generated shuffle index from the active test
+application, requires an actual SparkListenerTaskEnd FetchFailed event and
+stage retry, then writes and verifies 20,000 Iceberg records. Neither touches
+warehouse files outside the generated test namespace. The prior evidence shows
+stage 3 attempt 0 failed for both reducers, stage 2 attempt 1 replayed one
+map task and stage 3 attempt 1 succeeded. See the retained [event-log excerpt](../evidence/distributed-shuffle-fetch.json).
 
 ## Cross-engine read path
 
