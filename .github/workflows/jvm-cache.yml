@@ -17,7 +17,7 @@ jobs:
         with:
           path: .cache/jars
           key: lql-jvm-v1-${{ hashFiles('config/jars.json','config/paimon-jars.json','config/kyuubi-jars.json') }}
-      # The downloader verifies every artifact even when restored from cache.
+      # 即使从缓存恢复，下载器仍会逐个验证产物。
       - run: python scripts/jars.py && python scripts/jars.py --paimon && python scripts/jars.py --kyuubi
       - if: steps.jars.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

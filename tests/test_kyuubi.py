@@ -1,4 +1,4 @@
-"""Run a real Kyuubi JDBC client against the isolated gateway and Spark engine."""
+"""通过真实 Kyuubi JDBC 客户端验证隔离网关及 Spark 引擎。"""
 
 import os
 import subprocess
@@ -32,7 +32,7 @@ def test_real_jdbc(spark):
         text=True,
         timeout=480,
     )
-    # Publish the assertion output and return code; do not expose raw server logs.
+    # 发布断言输出和返回码，不暴露原始服务日志。
     checks = [line for line in result.stdout.splitlines() if line.startswith("PASS ")]
     payload = {
         "checks": checks,
@@ -46,7 +46,7 @@ def test_real_jdbc(spark):
         err = err.replace(os.environ[key], "[redacted]")
     assert result.returncode == 0, err[-8000:]
     assert len(checks) >= 11
-    # Kyuubi CONNECTION engines must stop after their JDBC sessions close.
+    # JDBC 会话关闭后，Kyuubi CONNECTION 引擎必须停止。
     deadline = time.monotonic() + 60
     observed = []
     while time.monotonic() < deadline:

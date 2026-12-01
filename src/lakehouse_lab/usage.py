@@ -1,4 +1,4 @@
-"""Experimental accounting from observed usage and explicit hypothetical rates."""
+"""根据实际观测用量与明确的假设费率进行实验性计量。"""
 
 from dataclasses import dataclass
 from decimal import Decimal

@@ -1,4 +1,4 @@
-"""Doris compares against stable, writer-owned Iceberg tables."""
+"""Doris 读取由写端维护的稳定 Iceberg 表，验证类型、字段与聚合一致性。"""
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -38,7 +38,7 @@ def fetch(sql):
 
 
 def normalize(rows):
-    # DB drivers can return DATE as a date or string and DECIMAL as Decimal.
+    # 数据库驱动可能将 DATE 返回为日期或字符串，将 DECIMAL 返回为 Decimal。
     return [[str(x) if x is not None else None for x in row] for row in rows]
 
 
@@ -62,7 +62,7 @@ def catalog():
         "s3.secret_key": os.environ["MINIO_SECRET_KEY"],
         "use_path_style": "true",
     }
-    # Generated catalog name and trusted local configuration only.
+    # 仅使用生成的 Catalog 名称和受信本地配置。
     catalog = "audit_" + uuid4().hex[:10]
     sql = "CREATE CATALOG " + catalog + " PROPERTIES (" + ",".join("%s=%s" for _ in props) + ")"
     with connect() as c:
@@ -85,7 +85,7 @@ def test_published_orders_and_concurrency(spark, catalog):
     with ThreadPoolExecutor(3) as pool:
         actual = list(pool.map(lambda _: fetch(sql.format(catalog)), range(3)))
     assert actual == [expected] * 3
-    # Read each deterministic order, not just its total.
+    # 逐笔核对确定性订单，而非只核对汇总。
     query = "SELECT id,trip_id,amount_cents,status FROM {}.ods.orders ORDER BY id"
     rows = fetch(query.format(catalog))
     assert normalize(rows) == normalize(spark.sql(query.format("lab")).collect())
@@ -109,14 +109,14 @@ def test_schema_types_and_refresh(spark, catalog, iceberg_table):
     spark.sql(f"""INSERT INTO {table} VALUES
       (1,12.3456,NULL,DATE '2025-01-02',TIMESTAMP '2025-01-02T01:00:00+01:00'),
       (2,-0.0100,'x',DATE '2024-02-29',TIMESTAMP '2024-02-29T23:10:00Z')""")
-    # Use epoch seconds to compare timestamp semantics across driver timezone handling.
+    # 使用 epoch 秒比较不同驱动时区处理下的时间戳语义。
     spark_query = f"SELECT id,amount,note,day,unix_timestamp(stamp) FROM {table} ORDER BY id"
     doris_query = f"SELECT id,amount,note,day,unix_timestamp(stamp) FROM {foreign} ORDER BY id"
     expected = normalize(spark.sql(spark_query).collect())
     fetch(f"REFRESH CATALOG {catalog}")
     actual = normalize(fetch(doris_query))
-    # Doris returns epoch seconds as DECIMAL(?,6); Spark returns BIGINT.
-    # Compare the numeric value without discarding fractional differences.
+    # Doris 返回 DECIMAL(?,6) 类型的 epoch 秒；Spark 返回 BIGINT。
+    # 比较数值时不丢弃小数差异。
     assert [r[:4] for r in actual] == [r[:4] for r in expected]
     assert [Decimal(r[4]) for r in actual] == [Decimal(r[4]) for r in expected]
     assert Decimal(actual[0][1]) == Decimal("12.3456") and actual[0][2] is None

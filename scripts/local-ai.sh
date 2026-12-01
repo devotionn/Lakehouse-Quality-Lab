@@ -1,5 +1,5 @@
 #!/bin/bash
-# Optional reproducible CPU evaluation with a pinned small open-weight model.
+# 可选 CPU 评测，使用固定的小型开放权重模型保证可复现。
 set -eu
 cd "$(dirname "$0")/.."
 test "$(uname -s)-$(uname -m)" = Linux-x86_64 || {

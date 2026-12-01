@@ -3,7 +3,7 @@ import java.util.Locale;
 import java.util.concurrent.*;
 import org.apache.kyuubi.jdbc.hive.KyuubiStatement;
 
-/** JDBC acceptance client. No Spark classes or local query execution. */
+/** JDBC 验收客户端，不依赖 Spark 类，也不在本地执行查询。 */
 class GatewayContract {
     static final String URL = "jdbc:kyuubi://127.0.0.1:11009/default";
     static final String SLOW = "SELECT sum(sin(id)) FROM range(0, 2000000000, 1, 4)";

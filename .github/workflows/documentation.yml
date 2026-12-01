@@ -1,0 +1,44 @@
+name: Chinese-first documentation
+on:
+  pull_request:
+    paths:
+      - '**.md'
+      - '.github/scripts/check_documentation.py'
+      - '.github/workflows/documentation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 检查中文入口、相对文件链接、证据与 Python AST
+        env:
+          DOCS_PROTECT_BASE: ${{ github.head_ref == 'docs/chinese-first' && github.event.pull_request.base.sha || '' }}
+        run: |
+          python .github/scripts/check_documentation.py "$RUNNER_TEMP/mermaid-input"
+          python -m compileall -q src tests scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 安装固定版本 Mermaid CLI
+        run: npm install --prefix "$RUNNER_TEMP/mermaid-cli" --no-save @mermaid-js/mermaid-cli@11.4.2
+      - name: 实际渲染全部 Mermaid 图示
+        run: |
+          printf '%s\n' '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > "$RUNNER_TEMP/puppeteer.json"
+          mkdir -p "$RUNNER_TEMP/mermaid-output"
+          for file in "$RUNNER_TEMP"/mermaid-input/*.mmd; do
+            "$RUNNER_TEMP/mermaid-cli/node_modules/.bin/mmdc" -p "$RUNNER_TEMP/puppeteer.json" -i "$file" -o "$RUNNER_TEMP/mermaid-output/$(basename "$file" .mmd).svg"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: documentation-diagrams
+          path: ${{ runner.temp }}/mermaid-output

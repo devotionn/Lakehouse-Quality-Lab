@@ -64,7 +64,7 @@ def test_unpublished_data_file(spark, iceberg_table):
     uri = urlsplit(original)
     orphan = original.rsplit("/", 1)[0] + "/uncommitted-" + uuid4().hex + ".parquet"
     dest = urlsplit(orphan)
-    # Stage a second real Parquet object without publishing its manifest.
+    # 暂存第二个真实 Parquet 对象，但不发布其清单。
     if uri.scheme == "s3":
         client = storage()
         client.copy_object(
@@ -82,7 +82,7 @@ def test_unpublished_data_file(spark, iceberg_table):
         assert all(r["file_path"] != orphan for r in after["files"]["sample"])
         mode = "staged S3 object"
         if uri.scheme != "s3":
-            # Actual file mtime is older than the normal retention interval.
+            # 文件实际修改时间早于正常保留窗口。
             results = spark.sql(
                 f"CALL lab.system.remove_orphan_files(table=>'{t[4:]}',dry_run=>true)"
             ).collect()

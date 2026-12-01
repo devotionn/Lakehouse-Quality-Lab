@@ -1,4 +1,4 @@
-"""Generate an Allure HTML site from the exact CLI distribution."""
+"""使用指定 CLI 发行包生成 Allure HTML 站点。"""
 
 from pathlib import Path
 import argparse

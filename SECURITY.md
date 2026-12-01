@@ -1,5 +1,5 @@
-# Security
+# 安全说明
 
-Use GitHub's private vulnerability reporting if enabled, or contact the maintainer privately before publishing sensitive details. Include the affected revision and the minimal defensive test or remediation. Do not post credentials or customer data.
+若启用了 GitHub 私有漏洞报告功能，优先使用；否则在公开敏感详情之前私下联系维护者。提供受影响版本及最小防御性测试或修复，不发布凭据或客户数据。
 
-The lab binds host service ports to loopback. The generated MySQL and MinIO credentials are scoped to this checkout. Plaintext service traffic and the synthetic lab administrator accounts are suitable only for this isolated environment. Delete volumes with make reset before discarding the associated .env. Only reviewed repository authors should supply SQL rule packs; they execute with the configured database identity. Run make audit to audit the pinned Python dependencies and scan project code. See docs/quality-gates.md for coverage boundaries.
+实验服务绑定回环地址；生成的 MySQL/MinIO 凭据仅限当前工作副本使用。明文流量与合成管理员仅适用于隔离实验。丢弃 .env 前，确认数据无需保留再用 `make reset` 删除数据卷。仅由经过审查的贡献者提交 SQL 规则包，因为规则以配置的数据库身份执行。运行 `make audit` 检查固定 Python 依赖及代码；覆盖边界见 [质量门禁](docs/quality-gates.md)。

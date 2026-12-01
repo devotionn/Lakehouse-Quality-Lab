@@ -1,4 +1,4 @@
-"""Executed in the Spark driver image with the same Python as both workers."""
+"""在 Spark Driver 镜像中执行，Python 版本与两个 Worker 一致。"""
 
 import json
 import os
@@ -95,7 +95,7 @@ def main() -> None:
             assert len({r[0] for r in results}) == 2
             assert max(r[1] for r in results) > 0, results
             details = {"tasks": results}
-        # Use the distributed scheduler for an actual durable Iceberg write and read.
+        # 使用分布式调度器执行真实持久化 Iceberg 写入和读取。
         ns = "dist_" + uuid4().hex[:12]
         table = f"lab.{ns}.orders"
         s.sql(f"CREATE NAMESPACE lab.{ns}")
@@ -115,8 +115,8 @@ def main() -> None:
         (directory / "result.json").write_text(json.dumps(details, indent=2))
     finally:
         sc.stop()
-        # Spark creates event logs with owner-only permissions. The log directory
-        # belongs to this synthetic run and must be readable by host CI.
+        # Spark 事件日志默认仅所有者可访问；日志目录
+        # 属于本次合成实验，需要允许宿主机 CI 读取。
         for path in (directory / "events").rglob("*"):
             if path.is_file():
                 path.chmod(0o644)

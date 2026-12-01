@@ -1,4 +1,4 @@
-"""Inspect actual Iceberg metadata. Large lists are bounded and marked truncated."""
+"""检查真实 Iceberg 元数据；大列表限制长度并标记截断。"""
 
 import json
 from pathlib import Path

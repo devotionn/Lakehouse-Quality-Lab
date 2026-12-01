@@ -1,4 +1,4 @@
-# Full-load baseline. Run before replay changes business state.
+# 全量入湖基线；在重放改变业务状态之前执行。
 rules:
   - id: row_count
     name: ODS and DWD count

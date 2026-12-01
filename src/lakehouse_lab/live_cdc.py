@@ -1,7 +1,7 @@
-"""Transactional trigger-based CDC for the isolated live_orders source.
+"""隔离 live_orders 源的事务级触发器 CDC。
 
-The sequence row is held until commit. This deliberately serializes producers
-so a reader cannot advance over a lower, uncommitted sequence.
+序号行的锁持续到事务提交；刻意串行化生产者，
+避免消费者越过尚未提交的较小序号。
 """
 
 from typing import Any
@@ -40,7 +40,7 @@ def setup(spark: Any) -> None:
             ("UPDATE", "NEW", "U"),
             ("DELETE", "OLD", "D"),
         ):
-            # Fixed identifiers and a stable key/trip mapping define this feed.
+            # 本数据流使用固定标识符及稳定的业务键与行程映射。
             guard = ""
             if action != "DELETE":
                 guard = f"""IF {row}.id <> {row}.trip_id OR {row}.trip_id IS NULL THEN

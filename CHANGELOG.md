@@ -1,13 +1,14 @@
-# Changelog
+# 变更记录
 
-## Unreleased
+## 尚未发布
 
-* Introduced deterministic mobility ingestion, SQL quality controls, recovery checks and evidence-producing Iceberg and Paimon contracts.
-* Added CI gates, local and container execution modes, raw benchmark measurements, and an offline AI evaluation baseline.
-* Reproduced a Spark 4.0.1 failure when writing MySQL VARCHAR metadata into Iceberg. The JDBC projection preserves string values and removes source-only length metadata before CTAS.
-* Corrected a stale catalog read assertion after independent session writes by refreshing the reader before checking both commits.
-* Added the phase-2 audit, actual JDBC Doris and Kyuubi profiles, durable FastAPI job administration and Python SDK.
-* Added a two-worker Spark Standalone workload, event logs and isolated executor/worker/shuffle recovery checks.
-* Added checkpoint-atomic snapshot manifests, actual transactional trigger CDC and 10K/100K/1M source calibration.
-* Added Gravitino governance profile, experimental usage accounting and configurable real-model evaluation using actual synthetic rule reports.
-* Verified all core, Phase 2 and scale workloads at 6fc544d4259a53c69ac818c88e187471b51f13e2; retained exact artifacts and CI provenance. Added checksum-verified shared JAR and Allure CLI preparation to address transient Maven failures.
+* 引入确定性出行业务入湖、SQL 质量规则、恢复验证及可取证的 Iceberg/Paimon 契约。
+* 增加 CI 门禁、本地及容器模式、原始基准测量、离线 AI 评测基线。
+* 复现 Spark 4.0.1 将 MySQL VARCHAR 元数据写入 Iceberg 的失败；JDBC 投影保留字符串值并在 CTAS 前移除源库专属长度元数据。
+* 独立会话写入后刷新读端，修复过期 Catalog 读取断言。
+* 增加第二阶段审计、实际 Doris/Kyuubi JDBC、持久化 FastAPI 任务管理及 Python SDK。
+* 增加双 Worker Spark Standalone、事件日志及独立 Executor/Worker/Shuffle 恢复。
+* 增加与 Checkpoint 原子提交的快照清单、真实事务 Trigger CDC、10K/100K/1M 规模校准。
+* 增加 Gravitino 治理、实验性用量计量及基于实际合成规则报告的可配置模型评测。
+* 在 6fc544d4259a53c69ac818c88e187471b51f13e2 验证核心、第二阶段和规模任务；保留精确 Artifact 和 CI 来源。通过 SHA-256 校验的共享 JAR 与 Allure CLI 准备缓解 Maven 临时故障。
+* 中文优先文档改造：保留英文首页入口、历史链接、原始证据和执行契约。

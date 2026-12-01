@@ -1,4 +1,4 @@
-"""Real Gravitino REST catalog, schema discovery and authenticated metadata grants."""
+"""真实 Gravitino REST Catalog、Schema 发现与认证后的元数据授权测试。"""
 
 from decimal import Decimal
 import os

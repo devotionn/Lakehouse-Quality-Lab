@@ -1,4 +1,4 @@
-"""Bounded SQL workloads with raw wall-clock measurements and explicit cache policy."""
+"""有界 SQL 工作负载，保留原始墙钟耗时并明确缓存策略。"""
 
 import argparse
 import json
@@ -51,7 +51,7 @@ def environment() -> dict:
 
 
 def resource_sample(pid: int) -> dict:
-    # Linux measurements are cumulative process counters and current RSS, not host totals.
+    # Linux 测量为进程累计计数器及当前 RSS，不是主机总量。
     root = Path(f"/proc/{pid}")
     try:
         stat = (root / "stat").read_text().split(") ", 1)[1].split()

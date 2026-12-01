@@ -1,17 +1,19 @@
-# Acceptance specification
+# 验收需求
 
-All business records must be synthetic. A running container cannot satisfy a data assertion. Each row below identifies the invariant that drives implementation and acceptance.
+业务数据必须为合成数据。容器健康不能替代数据断言。
 
-| ID | Observable outcome |
+| ID | 可观察验收结果 |
 |---|---|
-| LAB-01 | A fresh minimal stack accepts a MySQL seed, Spark reads it over JDBC, commits Iceberg data in MinIO, and a separate Spark process reads the expected totals. |
-| DATA-01 | A fixed seed and size reproduce every entity byte for byte. The golden reference is independent of Spark SQL. Memory use during generation is bounded. |
-| SYNC-01 | Only events with sequence in (checkpoint, high] are applied. A retry after a committed write and before checkpoint persistence has the same logical result. Deletes and older events cannot resurrect obsolete rows. |
-| DQ-01 | SQL computes mismatch counts and emits at most five samples. A deliberately broken fixture must trigger the corresponding rule. |
-| ICE-01 | A new session sees only committed snapshots. Read the parent, manifests and files, change schema and partition specs, then reconcile historical/current rows. |
-| PAIMON-01 | Exercise merge semantics only after the core acceptance gate. |
-| GOV-01 | Two engines agree on a synthetic typed result. Sessions, permissions, timeouts and usage accounting require independent assertions. |
-| REL-01 | Inject recoverable failures within one isolated lab and retain before/after reconciliation. |
-| PERF-01 | Preserve raw timings, environment and limitations for every measured distribution. |
-| AI-01 | Score a versioned fixture without a model key and detect a deliberate regression. |
-| CI-01 | PR gates run fast tests. Scheduled/manual gates execute the real persistence path and upload evidence even on failure. |
+| LAB-01 | MySQL 播种，经 Spark JDBC 提交 MinIO Iceberg，独立 Spark 读回预期指标。 |
+| DATA-01 | 固定种子与规模逐字节重现所有实体；Golden 独立于 Spark SQL；生成内存有界。 |
+| SYNC-01 | 只应用 (checkpoint, high] 事件；提交后检查点持久化前重试逻辑结果一致；删除和旧事件不能复活过期记录。 |
+| DQ-01 | SQL 全量计数、最多五个样本；故意破坏数据触发对应规则。 |
+| ICE-01 | 新会话只见已提交快照；读取父快照、清单和文件；演进 Schema 与分区后对账历史和当前行。 |
+| PAIMON-01 | 核心验收后执行 Merge 语义验证。 |
+| GOV-01 | 双引擎类型化结果一致；会话、权限、超时、计量分别断言。 |
+| REL-01 | 在隔离实验中注入可恢复故障，保存恢复前后对账。 |
+| PERF-01 | 保存每次测量原始时间、环境和限制。 |
+| AI-01 | 无模型密钥评估版本化样本，检测故意退化。 |
+| CI-01 | PR 执行快速门禁；定时/手动执行真实持久化路径，失败也上传证据。 |
+
+[场景追踪](test-strategy.md) · [质量门禁](quality-gates.md)
