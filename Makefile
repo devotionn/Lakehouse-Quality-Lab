@@ -65,3 +65,16 @@ audit:
 	uv export --frozen --all-groups --no-emit-project --no-hashes --output-file artifacts/audit-requirements.txt >/dev/null
 	uvx --from pip-audit==2.9.0 pip-audit --no-deps --disable-pip -r artifacts/audit-requirements.txt -f json -o artifacts/dependency-audit.json
 	uvx --from bandit==1.8.6 bandit -r src scripts -lll -f json -o artifacts/security-scan.json
+
+.PHONY: api api-test doris kyuubi
+api:
+	$(PY) -m uvicorn lakehouse_lab.api:app_factory --factory --host 127.0.0.1 --port 18080
+api-test:
+	LAB_BACKEND=mysql-minio $(PT) tests/test_api_live.py --junitxml=artifacts/api-live.xml --alluredir=artifacts/allure-results
+doris:
+	$(COMPOSE) --profile doris up -d --wait --wait-timeout 300 doris
+	LAB_BACKEND=mysql-minio LAB_ARTIFACTS=artifacts/doris $(PT) tests/test_doris.py --junitxml=artifacts/doris/junit.xml --alluredir=artifacts/allure-results
+kyuubi:
+	$(PY) scripts/jars.py --kyuubi
+	$(COMPOSE) --profile kyuubi up -d --build --wait --wait-timeout 300 kyuubi
+	LAB_BACKEND=mysql-minio LAB_ARTIFACTS=artifacts/kyuubi $(PT) tests/test_kyuubi.py --junitxml=artifacts/kyuubi/junit.xml --alluredir=artifacts/allure-results

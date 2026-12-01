@@ -17,6 +17,7 @@ def main(manifest: str = "jars.json") -> None:
     for item in json.loads((ROOT / "config" / manifest).read_text()):
         path = DEST / item["url"].rsplit("/", 1)[-1]
         if path.exists() and digest(path) == item["sha256"]:
+            path.chmod(0o644)
             continue
         with tempfile.NamedTemporaryFile(dir=DEST, delete=False) as output:
             tmp = Path(output.name)
@@ -25,6 +26,7 @@ def main(manifest: str = "jars.json") -> None:
                 shutil.copyfileobj(source, output_file)
             if digest(tmp) != item["sha256"]:
                 raise ValueError(f"Unexpected SHA-256 for {path.name}")
+            tmp.chmod(0o644)
             tmp.replace(path)
         finally:
             tmp.unlink(missing_ok=True)
@@ -40,4 +42,6 @@ if __name__ == "__main__":
 
     p = argparse.ArgumentParser()
     p.add_argument("--paimon", action="store_true")
-    main("paimon-jars.json" if p.parse_args().paimon else "jars.json")
+    p.add_argument("--kyuubi", action="store_true")
+    args = p.parse_args()
+    main("paimon-jars.json" if args.paimon else "kyuubi-jars.json" if args.kyuubi else "jars.json")

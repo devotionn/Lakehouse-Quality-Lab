@@ -2,7 +2,7 @@
 name = "lakehouse-quality-lab"
 version = "0.1.0"
 requires-python = ">=3.11,<3.13"
-dependencies = ["PyMySQL[rsa]==1.1.2","PyYAML==6.0.3","minio==7.2.18"]
+dependencies = ["PyMySQL[rsa]==1.1.2","PyYAML==6.0.3","minio==7.2.18","fastapi==0.165.0","httpx==0.29.0","uvicorn==0.55.0"]
 
 [dependency-groups]
 dev = ["pytest==9.0.3","pytest-cov==7.0.0","allure-pytest==2.15.0","ruff==0.14.4","mypy==1.18.2","types-PyYAML==6.0.12.20250915","types-PyMySQL==1.1.0.20250916"]

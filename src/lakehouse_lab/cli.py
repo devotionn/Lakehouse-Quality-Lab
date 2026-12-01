@@ -31,7 +31,11 @@ def main() -> None:
             elif a.command == "replay":
                 replay(s, a.high, retries=2)
             elif a.command == "quality":
-                results = evaluate(SparkQueries(s), a.rules, Path("artifacts/quality"))
+                results = evaluate(
+                    SparkQueries(s),
+                    a.rules,
+                    Path(os.getenv("LAB_ARTIFACTS", "artifacts")) / "quality",
+                )
                 print(evidence("quality-summary", {r.rule_id: r.status for r in results}))
                 if any(r.status != "PASS" and r.severity == "error" for r in results):
                     raise SystemExit(1)
