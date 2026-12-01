@@ -27,7 +27,7 @@ TARGET = {
 def test_dirty_controls(fault, tmp_path):
     with sqlite3.connect(":memory:") as c:
         for name, ddl in ENTITIES.items():
-            # Raw staging accepts malformed types, duplicates and null identifiers.
+            # 原始暂存层允许畸形类型、重复记录与空标识符，以验证质量规则。
             cols = [s.split()[0] for s in ddl.split(", ")]
             c.execute(f"CREATE TABLE {name} ({','.join(cols)})")
             c.executemany(

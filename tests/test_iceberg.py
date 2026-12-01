@@ -104,7 +104,7 @@ def test_compaction_and_expiration(spark, iceberg_table):
 def test_mor_delete_files(spark, iceberg_table):
     t = iceberg_table
     create(spark, t, "merge-on-read")
-    # Co-locate rows so a selective delete cannot drop an entire data file.
+    # 将行放入同一文件，确保选择性删除不能直接丢弃整个数据文件。
     spark.sql(f"INSERT INTO {t} SELECT /*+ COALESCE(1) */ id,CAST(id AS INT) FROM range(10)")
     spark.sql(f"DELETE FROM {t} WHERE amount=3")
     meta = inspect(spark, t)

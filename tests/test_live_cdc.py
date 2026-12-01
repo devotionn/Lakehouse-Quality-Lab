@@ -1,4 +1,4 @@
-"""Real MySQL DML captured by transactional triggers, then replayed to Iceberg."""
+"""真实 MySQL DML 由事务触发器捕获，再重放至 Iceberg。"""
 
 import os
 import pytest

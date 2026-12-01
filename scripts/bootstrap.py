@@ -16,7 +16,7 @@ def main() -> None:
             ):
                 out.write(f"{key}={token_hex(24)}\n")
     except FileExistsError:
-        # Upgrade older local environments without rotating existing credentials.
+        # 升级旧版本地环境，但不轮换现有凭据。
         path = Path(".env")
         existing = {line.split("=", 1)[0] for line in path.read_text().splitlines() if "=" in line}
         missing = [

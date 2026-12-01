@@ -1,4 +1,4 @@
-"""Interrupt exactly one owned Compose dependency, restore it, reconcile SQL and files."""
+"""只中断一个本实验所属 Compose 依赖，恢复后核对 SQL 与文件。"""
 
 import argparse
 import json
@@ -27,7 +27,7 @@ def assert_ownership(service: str) -> None:
     cid = compose("ps", "-q", service)
     if not cid:
         raise RuntimeError("Lab dependency is down")
-    # Select only label data; environment variables may contain credentials.
+    # 仅选取标签数据，环境变量可能包含凭据。
     labels = json.loads(
         subprocess.check_output(
             ["docker", "inspect", "--format", "{{json .Config.Labels}}", cid], text=True
@@ -94,7 +94,7 @@ def exercise(service: str) -> None:
         finally:
             start = time.monotonic()
             compose("up", "-d", "--wait", "--wait-timeout", "120", service)
-        # Reopen the catalog pool after its database connections were invalidated.
+        # 数据库连接失效后重新建立 Catalog 连接池。
         if service == "mysql":
             s.stop()
             s = spark_session()
