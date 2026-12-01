@@ -70,6 +70,61 @@ services:
       interval: 5s
       timeout: 4s
       retries: 48
+  spark-master:
+    profiles: [distributed]
+    image: &spark-image apache/spark:4.0.1-python3@sha256:acfe7e06e95dd13aa32ee03c464766900d52fba15f58e421f8e1213ec041bb94
+    network_mode: host
+    environment:
+      SPARK_LOCAL_IP: 127.0.0.1
+      SPARK_DAEMON_MEMORY: 256m
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.master.Master","--host","127.0.0.1","--port","17077","--webui-port","17080"]
+    mem_limit: 768m
+    cpus: 1.0
+  spark-worker-a:
+    profiles: [distributed]
+    image: *spark-image
+    hostname: spark-worker-a
+    network_mode: host
+    environment: &worker-env
+      SPARK_LOCAL_IP: 127.0.0.1
+      SPARK_DAEMON_MEMORY: 256m
+      SPARK_WORKER_OPTS: "-Dspark.worker.cleanup.enabled=true"
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.worker.Worker","--host","127.0.0.1","--port","17071","--webui-port","17081","--cores","1","--memory","768m","--work-dir","/tmp/lql-worker","spark://127.0.0.1:17077"]
+    depends_on: [spark-master]
+    volumes: ["./artifacts/distributed:/lab/artifacts/distributed"]
+    mem_limit: 1536m
+    cpus: 1.0
+  spark-worker-b:
+    profiles: [distributed]
+    image: *spark-image
+    hostname: spark-worker-b
+    network_mode: host
+    environment: *worker-env
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.worker.Worker","--host","127.0.0.1","--port","17072","--webui-port","17082","--cores","1","--memory","768m","--work-dir","/tmp/lql-worker","spark://127.0.0.1:17077"]
+    depends_on: [spark-master]
+    volumes: ["./artifacts/distributed:/lab/artifacts/distributed"]
+    mem_limit: 1536m
+    cpus: 1.0
+  spark-driver:
+    profiles: [distributed]
+    image: *spark-image
+    network_mode: host
+    environment:
+      SPARK_LOCAL_IP: 127.0.0.1
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?run make bootstrap}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?run make bootstrap}
+      MYSQL_PORT: ${MYSQL_PORT:-13306}
+      MINIO_PORT: ${MINIO_PORT:-19000}
+    entrypoint: ["/opt/spark/bin/spark-submit"]
+    volumes:
+      - ./scripts/distributed_workload.py:/lab/workload.py:ro
+      - ./.cache/jars:/lab-jars:ro
+      - ./artifacts/distributed:/lab/artifacts/distributed
+    mem_limit: 1536m
+    cpus: 2.0
 volumes:
   mysql-data: {}
   objects: {}

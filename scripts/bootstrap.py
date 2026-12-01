@@ -15,7 +15,16 @@ def main() -> None:
             ):
                 out.write(f"{key}={token_hex(24)}\n")
     except FileExistsError:
-        pass
+        # Upgrade older local environments without rotating existing credentials.
+        path = Path(".env")
+        existing = {line.split("=", 1)[0] for line in path.read_text().splitlines() if "=" in line}
+        missing = [
+            key for key in ("LAB_API_ADMIN_TOKEN", "LAB_API_READER_TOKEN") if key not in existing
+        ]
+        if missing:
+            with path.open("a") as out:
+                for key in missing:
+                    out.write(f"\n{key}={token_hex(24)}\n")
 
 
 def private_file(path: str, flags: int) -> int:

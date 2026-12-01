@@ -78,3 +78,9 @@ kyuubi:
 	$(PY) scripts/jars.py --kyuubi
 	$(COMPOSE) --profile kyuubi up -d --build --wait --wait-timeout 300 kyuubi
 	LAB_BACKEND=mysql-minio LAB_ARTIFACTS=artifacts/kyuubi $(PT) tests/test_kyuubi.py --junitxml=artifacts/kyuubi/junit.xml --alluredir=artifacts/allure-results
+
+.PHONY: distributed
+distributed:
+	mkdir -p artifacts/distributed
+	$(COMPOSE) --profile distributed up -d spark-master spark-worker-a spark-worker-b
+	LAB_BACKEND=standalone LAB_ARTIFACTS=artifacts/distributed $(PT) tests/test_distributed.py --junitxml=artifacts/distributed/junit.xml --alluredir=artifacts/allure-results

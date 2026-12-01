@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [doris, kyuubi, api-test]
+        target: [doris, kyuubi, api-test, distributed]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,14 +22,14 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-      - run: python -m pip install uv==0.13.9 && make bootstrap up seed ingest
+      - run: python -m pip install uv==0.13.9 && make bootstrap && make up seed ingest
       - run: make ${{ matrix.target }}
       - if: failure()
         run: make diagnostics
       - if: always()
         run: make report
       - if: always()
-        run: docker compose --profile doris --profile kyuubi down
+        run: docker compose --profile doris --profile kyuubi --profile distributed down
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -37,4 +37,5 @@ jobs:
           path: |
             artifacts/**/*.json
             artifacts/**/*.xml
+            artifacts/distributed/**/events/
             artifacts/allure-report/
