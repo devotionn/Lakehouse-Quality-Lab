@@ -123,6 +123,17 @@ def spark_session(local_warehouse: Path | None = None) -> Any:
         "spark.driver.extraJavaOptions": "-XX:ActiveProcessorCount=2",
         "spark.redaction.regex": "(?i)secret|password|token|access[.]?key",
     }
+    if event_dir := os.getenv("LAB_EVENT_LOG_DIR"):
+        directory = Path(event_dir).resolve()
+        directory.mkdir(parents=True, exist_ok=True)
+        conf.update(
+            {
+                "spark.eventLog.enabled": "true",
+                "spark.eventLog.dir": directory.as_uri(),
+                "spark.eventLog.compress": "false",
+                "spark.eventLog.rolling.enabled": "false",
+            }
+        )
     prefix = "spark.sql.catalog.lab."
     if local_warehouse:
         conf.update(
@@ -145,7 +156,9 @@ def spark_session(local_warehouse: Path | None = None) -> Any:
                 prefix + "s3.secret-access-key": os.environ["MINIO_SECRET_KEY"],
             }
         )
-    builder = SparkSession.builder.master("local[2]").appName("Lakehouse Quality Lab")
+    builder = SparkSession.builder.master("local[2]").appName(
+        "Lakehouse Quality Lab / " + os.getenv("LAB_RUN_LABEL", "local")
+    )
     for k, v in conf.items():
         builder = builder.config(k, v)
     return builder.getOrCreate()
@@ -156,7 +169,7 @@ def jdbc_url() -> str:
 
 
 def jdbc_table(spark: Any, name: str) -> Any:
-    if name not in ENTITIES:
+    if name not in ENTITIES and name != "live_cdc_events":
         raise ValueError(name)
     from pyspark.sql import functions as F
 

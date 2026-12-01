@@ -9,3 +9,4 @@
 | 运行测试、定位失败、增加用例 | [测试手册](testing.zh-CN.md) · [场景追踪矩阵](test-strategy.md) · [CI 门禁](quality-gates.md) |
 | 确认某项能力是否已经跑过 | [实现状态](implementation-status.md) · [兼容性矩阵](compatibility-matrix.md) |
 | 了解目标或提交变更 | [需求](requirements.md) · [路线图](../ROADMAP.md) · [贡献指南](../CONTRIBUTING.md) · [安全说明](../SECURITY.md) |
+| 第二阶段扩展与故障证据 | [Phase 2 工程审计、跨引擎架构和恢复时序](phase2.md) |

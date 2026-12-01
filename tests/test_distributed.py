@@ -1,6 +1,7 @@
 """Run a real master/two-worker cluster. Interrupt only its owned containers."""
 
 import json
+import os
 import subprocess
 import time
 from uuid import uuid4
@@ -149,6 +150,17 @@ def test_distributed_reliability(case):
                 wait_until(lambda: len(workers()) == 1, 120)
             (directory / "release").touch()
             assert process.wait(timeout=240) == 0
+        except Exception:
+            log.flush()
+            message = (directory / "driver.log").read_text(errors="replace")
+            for key in ("MYSQL_PASSWORD", "MINIO_SECRET_KEY"):
+                if value := os.getenv(key):
+                    message = message.replace(value, "[redacted]")
+            evidence(
+                "distributed-failure-" + case, {"scenario": case, "driver_tail": message[-16000:]}
+            )
+            print(message[-6000:])
+            raise
         finally:
             (directory / "release").touch()
             if process.poll() is None:

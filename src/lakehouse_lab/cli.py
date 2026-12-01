@@ -6,11 +6,26 @@ from .runtime import seed, spark_session, evidence
 from .pipeline import full_load, replay
 from .iceberg import inspect
 from .quality import SparkQueries, evaluate
+from .publication import read_manifest
+from .live_cdc import setup as setup_live, sync as sync_live
 
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["export", "seed", "ingest", "replay", "inspect", "quality"])
+    p.add_argument(
+        "command",
+        choices=[
+            "export",
+            "seed",
+            "ingest",
+            "replay",
+            "inspect",
+            "quality",
+            "manifest",
+            "live-setup",
+            "live-sync",
+        ],
+    )
     p.add_argument("--size", type=int, default=int(os.getenv("LAB_SIZE", "1000")))
     p.add_argument("--seed", type=int, default=int(os.getenv("LAB_SEED", "7")))
     p.add_argument("--out", type=Path, default=Path("artifacts/data"))
@@ -23,11 +38,17 @@ def main() -> None:
         export(a.out, a.size, a.seed, a.fault)
     elif a.command == "seed":
         seed(a.size, a.seed)
+    elif a.command == "manifest":
+        print(evidence("current-publication", read_manifest()))
     else:
         s = spark_session()
         try:
             if a.command == "ingest":
                 full_load(s)
+            elif a.command == "live-setup":
+                setup_live(s)
+            elif a.command == "live-sync":
+                sync_live(s)
             elif a.command == "replay":
                 replay(s, a.high, retries=2)
             elif a.command == "quality":

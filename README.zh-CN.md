@@ -2,6 +2,8 @@
 
 [项目文档导航](docs/index.md) · [数据流程](docs/data-flow.zh-CN.md) · [检查点与恢复](docs/checkpoint.zh-CN.md) · [测试手册](docs/testing.zh-CN.md)
 
+[第二阶段工程审计、真实 CI 证据与架构图](docs/phase2.md)
+
 [English](README.md) · [验证状态](docs/implementation-status.md) · [用例追踪](docs/test-strategy.md) · [版本矩阵](docs/compatibility-matrix.md)
 
 平台用合成出行订单验证一个具体问题：源库写入、湖表提交、下游统计和断点重跑后，业务账能否对上。最小链路使用 MySQL、Spark、Iceberg JDBC Catalog 和 MinIO。Pytest 启动独立 Spark 进程，从 SQL 和对象存储两侧取证。[首次完整验收](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46607858667)

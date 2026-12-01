@@ -2,6 +2,8 @@
 
 [Documentation index](docs/index.md) · [Data flow](docs/data-flow.zh-CN.md) · [Checkpoints and recovery](docs/checkpoint.zh-CN.md) · [Testing handbook](docs/testing.zh-CN.md)
 
+[Phase 2 engineering audit, commands and execution evidence](docs/phase2.md)
+
 [中文说明](README.zh-CN.md) · [Execution status](docs/implementation-status.md) · [Scenario index](docs/test-strategy.md) · [Compatibility](docs/compatibility-matrix.md)
 
 An executable regression lab for lakehouse storage and data pipelines. A seeded mobility workload enters MySQL, Spark reads it through JDBC and commits Iceberg v2 tables to MinIO. A separate Spark process queries the tables, compares them with a deterministic oracle and checks that the catalog points to actual objects. The default workload has 1,000 orders. The first successful container acceptance run includes its test output and downloadable evidence. [CI run](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46607858667)

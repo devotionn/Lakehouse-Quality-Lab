@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [doris, kyuubi, api-test, distributed]
+        target: [doris, kyuubi, api-test, distributed, live-cdc]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -7,7 +7,7 @@ kyuubi.frontend.bind.host 0.0.0.0
 kyuubi.authentication NONE
 kyuubi.engine.share.level CONNECTION
 kyuubi.engine.type SPARK_SQL
-kyuubi.session.engine.initialize.timeout 180s
+kyuubi.session.engine.initialize.timeout PT180S
 spark.master local[2]
 spark.driver.memory 768m
 spark.driver.extraJavaOptions -XX:ActiveProcessorCount=2

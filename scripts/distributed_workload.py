@@ -113,6 +113,13 @@ def main() -> None:
         (directory / "result.json").write_text(json.dumps(details, indent=2))
     finally:
         sc.stop()
+        # Spark creates event logs with owner-only permissions. The log directory
+        # belongs to this synthetic run and must be readable by host CI.
+        for path in (directory / "events").rglob("*"):
+            if path.is_file():
+                path.chmod(0o644)
+            elif path.is_dir():
+                path.chmod(0o755)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ from typing import Any
 from uuid import uuid4
 from .dataset import ENTITIES
 from .runtime import evidence, jdbc_table, writer_lock
+from .publication import capture, store_manifest, ensure_manifest_store
 
 
 def namespace(layer: str, slot: int) -> str:
@@ -25,6 +26,7 @@ def initialize_models(spark: Any, slot: int) -> None:
 
 def full_load(spark: Any) -> None:
     with writer_lock() as conn, conn.cursor() as cur:
+        ensure_manifest_store(cur)
         cur.execute("SELECT n FROM seed_config WHERE id=1")
         if not cur.fetchone():
             raise ValueError("Seed the source first")
@@ -37,8 +39,11 @@ def full_load(spark: Any) -> None:
                 "format-version", "2"
             ).createOrReplace()
         initialize_models(spark, 1)
+        manifest = capture(spark, 1, 0)
+        store_manifest(cur, manifest)
         cur.execute("INSERT INTO checkpoint VALUES (1,0)")
         conn.commit()
+        evidence("manifest-1-0", manifest)
         evidence("full-load", {"run_id": str(uuid4()), "tables": list(ENTITIES), "watermark": 0})
 
 
@@ -57,17 +62,19 @@ def refresh_layers(spark: Any, slot: int) -> None:
         spark.sql(f"CREATE OR REPLACE TABLE {name} USING iceberg AS {query}")
 
 
-def merge_events(spark: Any, low: int, high: int, slot: int) -> None:
+def merge_events(spark: Any, low: int, high: int, slot: int, feed: str = "cdc_events") -> None:
     # Frozen synthetic event log. Pick the highest logical version, not the last arrival.
     # Refresh the bounded outbox window from MySQL, including new arrivals after full load.
-    delta = jdbc_table(spark, "cdc_events").where(f"seq>{int(low)} AND seq<={int(high)}")
+    if feed not in ("cdc_events", "live_cdc_events"):
+        raise ValueError("Unknown change feed")
+    delta = jdbc_table(spark, feed).where(f"seq>{int(low)} AND seq<={int(high)}")
     delta.createOrReplaceTempView("lql_delta")
-    spark.sql("""MERGE INTO lab.ods.cdc_events t USING lql_delta s ON t.seq=s.seq
+    spark.sql(f"""MERGE INTO lab.ods.{feed} t USING lql_delta s ON t.seq=s.seq
         WHEN NOT MATCHED THEN INSERT *""")
     state = namespace("dwd", slot) + ".order_state"
     spark.sql(f"""MERGE INTO {state} t USING (
       SELECT * FROM (SELECT *, row_number() OVER(PARTITION BY id ORDER BY version DESC,seq DESC) AS rn
-      FROM lab.ods.cdc_events WHERE seq>{int(low)} AND seq<={int(high)}) ranked WHERE rn=1) s
+      FROM lab.ods.{feed} WHERE seq>{int(low)} AND seq<={int(high)}) ranked WHERE rn=1) s
       ON t.id=s.id
       WHEN MATCHED AND s.version>t.version THEN UPDATE SET amount_cents=s.amount_cents,
         status=s.status,version=s.version,deleted=(s.op='D')
@@ -83,33 +90,40 @@ def replay(
     before_checkpoint: bool = False,
     retries: int = 1,
     slot: int = 1,
+    feed: str = "cdc_events",
 ) -> None:
     if retries < 1 or high < 1:
         raise ValueError("positive watermark and attempts required")
+    if feed not in ("cdc_events", "live_cdc_events") or (slot == 2) != (feed == "live_cdc_events"):
+        raise ValueError("The live source uses its own reserved publication slot")
     run = str(uuid4())
     for attempt in range(1, retries + 1):
         audit: dict[str, Any] = {"run_id": run, "attempt": attempt, "high": high}
         try:
             with writer_lock() as conn, conn.cursor() as cur:
+                ensure_manifest_store(cur)
                 cur.execute("SELECT seq FROM checkpoint WHERE id=%s", (slot,))
                 checkpoint = cur.fetchone()
                 if checkpoint is None:
                     raise ValueError("Run the full load first")
                 low = int(checkpoint[0])
-                audit.update(low=low, batch_id=f"mock:{slot}:{low}:{high}")
+                audit.update(low=low, batch_id=f"{feed}:{slot}:{low}:{high}", feed=feed)
                 if high > low:
-                    cur.execute("SELECT MAX(seq) FROM cdc_events")
+                    cur.execute(f"SELECT MAX(seq) FROM {feed}")
                     ceiling = cur.fetchone()
                     if ceiling is None or high > ceiling[0]:
                         raise ValueError("Watermark exceeds the frozen source")
-                    merge_events(spark, low, high, slot)
+                    merge_events(spark, low, high, slot, feed)
                     if fail_after_commit and attempt == 1:
                         raise ConnectionError("injected: commit succeeded before acknowledgement")
                     refresh_layers(spark, slot)
                     if before_checkpoint and attempt == 1:
                         raise ConnectionError("injected: model writes succeeded before checkpoint")
+                    manifest = capture(spark, slot, high)
+                    store_manifest(cur, manifest)
                     cur.execute("UPDATE checkpoint SET seq=%s WHERE id=%s", (high, slot))
                     conn.commit()
+                    evidence(f"manifest-{slot}-{high}", manifest)
                 audit["status"] = "completed" if high > low else "already_applied"
             return
         except ConnectionError as exc:

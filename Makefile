@@ -84,3 +84,13 @@ distributed:
 	mkdir -p artifacts/distributed
 	$(COMPOSE) --profile distributed up -d spark-master spark-worker-a spark-worker-b
 	LAB_BACKEND=standalone LAB_ARTIFACTS=artifacts/distributed $(PT) tests/test_distributed.py --junitxml=artifacts/distributed/junit.xml --alluredir=artifacts/allure-results
+
+.PHONY: live-cdc manifest
+live-cdc:
+	LAB_BACKEND=mysql-minio $(PT) tests/test_live_cdc.py --junitxml=artifacts/live-cdc.xml --alluredir=artifacts/allure-results
+manifest:
+	$(PY) -m lakehouse_lab.cli manifest
+
+.PHONY: capacity
+capacity:
+	$(PY) -m lakehouse_lab.capacity

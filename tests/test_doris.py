@@ -115,7 +115,10 @@ def test_schema_types_and_refresh(spark, catalog, iceberg_table):
     expected = normalize(spark.sql(spark_query).collect())
     fetch(f"REFRESH CATALOG {catalog}")
     actual = normalize(fetch(doris_query))
-    assert actual == expected
+    # Doris returns epoch seconds as DECIMAL(?,6); Spark returns BIGINT.
+    # Compare the numeric value without discarding fractional differences.
+    assert [r[:4] for r in actual] == [r[:4] for r in expected]
+    assert [Decimal(r[4]) for r in actual] == [Decimal(r[4]) for r in expected]
     assert Decimal(actual[0][1]) == Decimal("12.3456") and actual[0][2] is None
     spark.sql(f"ALTER TABLE {table} ADD COLUMNS (memo STRING)")
     spark.sql(

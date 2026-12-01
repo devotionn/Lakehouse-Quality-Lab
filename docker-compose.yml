@@ -2,6 +2,7 @@ name: lakehouse-quality-lab
 services:
   mysql:
     image: mysql:8.4.6@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9
+    command: ["--log-bin-trust-function-creators=1"]
     environment:
       MYSQL_DATABASE: lab
       MYSQL_USER: lab
