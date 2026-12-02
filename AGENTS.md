@@ -1,3 +1,5 @@
-# Engineering workflow
+# 工程协作规范
 
-Read docs/requirements.md and docs/implementation-status.md before changing behaviour. Write a failing assertion tied to its scenario, implement the smallest working change and run the corresponding gate. Keep SQL time handling in UTC and money in integer minor units or fixed Decimal. Only use synthetic/public fixtures. Never commit environment files, credentials or raw service logs. Preserve failed outcomes and distinguish configuration, local execution and CI execution. An optional stack cannot promote itself to verified through an empty or skipped test selection.
+修改系统行为前先阅读 `docs/requirements.md` 和 `docs/implementation-status.md`。围绕相关场景先编写会失败的断言，再实现最小可用变更并运行对应质量门禁。SQL 时间统一使用 UTC，金额使用整数最小货币单位或定点 Decimal。仅使用合成或公开测试数据。禁止提交环境文件、凭据或原始服务日志。保留失败结果，明确区分仅配置、本地执行与 CI 执行。可选组件不得通过空测试集或跳过测试，将自身标记为已验证。
+
+面向读者的项目文档以中文为主，保留命令、代码标识、协议字段、原始证据及必要的英文专业术语。

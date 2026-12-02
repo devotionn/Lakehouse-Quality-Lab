@@ -1,10 +1,10 @@
-# Roadmap
+# 项目路线图
 
-1. Maintain the core acceptance chain and its deterministic failure controls. Require observable loss, duplicates and stale reads to fail regression tests.
-2. Maintain the implemented snapshot manifest and transactional trigger CDC; add manifest-aware retention and independent binlog/GTID ingestion with Debezium or Flink CDC.
-3. Compare Paimon change-stream deletes with its audit log and a real streaming consumer. Add durable consumer state and process-level restart tests.
-4. Extend verified external-engine contracts to production authorization, catalog refresh latency, additional formats and isolated tenant data/storage identities.
-5. Extend the two-worker Spark topology with network latency, disk quota, cross-host deployment and recovery-point experiments.
-6. Calibrate capacity on declared hardware with larger populations, controlled caches, raw Spark event logs and container telemetry. Compare real providers only against versioned, grounded AI evaluation cases.
+1. 维护核心验收链路及其确定性故障对照。可观测的数据丢失、重复及陈旧读取必须使回归测试失败。
+2. 维护已实现的快照清单和事务触发器 CDC；增加感知 Manifest 的快照保留机制，以及基于 Debezium 或 Flink CDC 的独立 Binlog/GTID 入湖。
+3. 将 Paimon 变更流中的删除事件与审计日志和真实流式消费者进行对账；增加持久化消费者状态与进程级重启测试。
+4. 将已验证的外部引擎行为扩展到生产授权、Catalog 刷新时延、更多数据格式，以及租户数据与存储身份隔离。
+5. 在双 Worker Spark 拓扑上扩展网络延迟、磁盘配额、跨主机部署与恢复点实验。
+6. 在明确硬件条件下扩大数据规模，控制缓存，记录原始 Spark 事件日志及容器监控数据以校准容量；真实模型提供方的比较仅基于已版本化、具有证据依据的 AI 评测用例。
 
-See docs/implementation-status.md for the distinction between executed checks, configured components and planned work.
+参见 [实现状态](docs/implementation-status.md)，区分实际已执行检查、已配置组件与计划中的工作。

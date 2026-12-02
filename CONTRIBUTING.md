@@ -1,5 +1,7 @@
-# Contributing
+# 贡献指南
 
-Start from a scenario in docs/requirements.md. Add a failing control, capture the failure, implement the change and run the narrow gate followed by the relevant persistence suite. Run `make lint test` before submitting. Include seed, scale, dependency versions, backend and a link to test results. Mark a new integration Not Verified until its real endpoints have been exercised. Never check in .env, signed URLs, service logs with credentials, or enterprise datasets.
+从 `docs/requirements.md` 中的场景出发，先增加预期失败的对照用例并记录失败，再实现变更，运行最小范围的门禁以及相关持久化测试套件。提交前运行 `make lint test`。记录数据种子、规模、依赖版本、后端和测试结果链接。在真实端点得到验证前，将新增集成标记为未验证（Not Verified）。禁止提交 `.env`、签名 URL、带凭据的服务日志或企业数据集。
 
-Dependency changes require an upstream release link, lockfile update and execution against affected engines. Synthetic business metrics use cents and UTC. SQL reconciliation must keep detailed comparisons in the engine. New formats and gateways must remain optional.
+依赖变更需要提供上游发布链接、更新锁文件，并在受影响的引擎上实际执行。合成业务指标使用整数分和 UTC。SQL 对账的详细比较必须在数据引擎内完成。新格式和网关保持可选。
+
+面向读者的说明采用中文，保留代码标识、命令、标准协议字段和原始证据。修改验收相关文档时区分历史记录与当前执行结果。

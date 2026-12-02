@@ -18,4 +18,4 @@ MySQL 的 checkpoint 表按发布槽位记录已完成的最大 seq。默认业�
 
 槽位 2 保留给真实 MySQL trigger CDC。后续发生的真实 INSERT、UPDATE、DELETE 在原事务中更新序号和版本并写 live_cdc_events；回滚不产生可见序号。单行序号锁让事务串行分配提交偏移，适合实验环境。binlog / GTID 仍待实现。历史 manifest 引用的快照需要保留。
 
-[恢复用例](../tests/test_e2e.py) · [真实 CDC](../tests/test_live_cdc.py) · [事务用例](../tests/test_transactions.py) · [故障恢复时序图](phase2.md#recovery-sequence)
+[恢复用例](../tests/test_e2e.py) · [真实 CDC](../tests/test_live_cdc.py) · [事务用例](../tests/test_transactions.py) · [故障恢复时序图](phase2.md#recovery-sequence) · [原始恢复证据](evidence-index.md)

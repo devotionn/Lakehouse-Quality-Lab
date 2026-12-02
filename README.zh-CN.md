@@ -6,7 +6,7 @@
 
 第二阶段已完成独立 Doris、Kyuubi、管理 API、真实 Spark 集群故障、元数据治理和 Trigger CDC 验收，并执行 1 万、10 万、100 万订单容量校准。[实际证据索引](docs/evidence-index.md) · [API / SDK](docs/api.md) · [真实 AI 评测](docs/ai-evaluation.md)
 
-[English](README.md) · [验证状态](docs/implementation-status.md) · [用例追踪](docs/test-strategy.md) · [版本矩阵](docs/compatibility-matrix.md)
+[中文主入口](README.md) · [验证状态](docs/implementation-status.md) · [用例追踪](docs/test-strategy.md) · [版本矩阵](docs/compatibility-matrix.md)
 
 平台用合成出行订单验证一个具体问题：源库写入、湖表提交、下游统计和断点重跑后，业务账能否对上。最小链路使用 MySQL、Spark、Iceberg JDBC Catalog 和 MinIO。Pytest 启动独立 Spark 进程，从 SQL 和对象存储两侧取证。[首次完整验收](https://github.com/devotionn/Lakehouse-Quality-Lab/actions/runs/46607858667)
 

@@ -22,7 +22,7 @@ SELECT sum(orders), sum(paid_cents) FROM lab.dws.driver_day;
 SELECT orders, paid_cents FROM lab.ads.operations;
 ```
 
-四次读取应选择同一个已完成发布的时点。全量后的 `make quality` 使用原始订单和支付作为基线，回放后的校验则使用变更后的预期值。[实现](../src/lakehouse_lab/pipeline.py) · [重放与恢复](checkpoint.zh-CN.md)
+四次读取应选择同一个已完成发布的时点。全量后的 `make quality` 使用原始订单和支付作为基线，回放后的校验则使用变更后的预期值。对于有多表一致性要求的消费者，应使用 Manifest 中固定的各表快照，而非直接读取各表最新快照。[实现](../src/lakehouse_lab/pipeline.py) · [重放与恢复](checkpoint.zh-CN.md) · [架构设计](architecture.md)
 
 ## 第二阶段数据流
 
