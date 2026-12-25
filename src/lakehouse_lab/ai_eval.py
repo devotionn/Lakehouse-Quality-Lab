@@ -50,6 +50,7 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
         raise ValueError("Prediction case ids differ from golden ids")
     tp = fp = fn = exact = schema = tools = unsupported = claims = 0
     causes = cause_correct = citation_cases = 0
+    relevant_total = relevant_cited = annotated_cases = 0
     recallk = mrr = 0.0
     details = []
     for case in dataset["cases"]:
@@ -86,14 +87,26 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
         if "root_cause" in case:
             causes += 1
             cause_correct += ok and p.get("root_cause") == case["root_cause"]
-        hits = set(case["relevant"])
+        hits = set(case.get("relevant", []))
+        matched = citations & hits
+        # Count each case independently, including invalid predictions (zero hits).
+        relevant_total += len(hits)
+        relevant_cited += len(matched)
         ranking = list(dict.fromkeys(p["ranking"])) if ok else []
-        recallk += len(hits & set(ranking[:k])) / len(hits)
-        mrr += next((1 / i for i, doc in enumerate(ranking, 1) if doc in hits), 0)
+        # Unannotated cases have no retrieval relevance ground truth.
+        if hits:
+            annotated_cases += 1
+            recallk += len(hits & set(ranking[:k])) / len(hits)
+            mrr += next((1 / i for i, doc in enumerate(ranking, 1) if doc in hits), 0)
         details.append(
             {
                 "id": case["id"],
                 "valid": ok,
+                "citation_ids": sorted(citations),
+                "relevant_ids": sorted(hits),
+                "matched_relevant_ids": sorted(matched),
+                "missing_relevant_ids": sorted(hits - citations),
+                "relevant_hit_count": len(matched),
                 "unsupported_citations": sorted(bad),
                 "prediction": p,
                 "latency_seconds": elapsed,
@@ -115,8 +128,9 @@ def evaluate(path: Path, predictions: dict | None = None, k: int = 3) -> dict[st
             "schema_valid": schema / n,
             "unsupported_citation_rate": unsupported / claims if claims else None,
             "citation_coverage": citation_cases / n,
-            "retrieval_recall_at_k": recallk / n,
-            "mrr": mrr / n,
+            "citation_recall_micro": relevant_cited / relevant_total if relevant_total else None,
+            "retrieval_recall_at_k": recallk / annotated_cases if annotated_cases else None,
+            "mrr": mrr / annotated_cases if annotated_cases else None,
             "tool_call_accuracy": tools / n,
             "root_cause_exact_match": cause_correct / causes if causes else None,
         },

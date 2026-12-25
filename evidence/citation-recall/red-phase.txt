@@ -1,0 +1,15 @@
+FAILED tests/test_citation_recall.py::test_historical_counterexample - KeyErr...
+FAILED tests/test_citation_recall.py::test_citation_diagnostics[citations0-1-1-0-matched0-missing0-bad0]
+FAILED tests/test_citation_recall.py::test_citation_diagnostics[citations1-0.75-0.6666666666666666-0-matched1-missing1-bad1]
+FAILED tests/test_citation_recall.py::test_citation_diagnostics[citations2-0.75-1-0-matched2-missing2-bad2]
+FAILED tests/test_citation_recall.py::test_citation_diagnostics[citations3-0.75-1-0.2-matched3-missing3-bad3]
+FAILED tests/test_citation_recall.py::test_citation_diagnostics[citations4-1-1-0-matched4-missing4-bad4]
+FAILED tests/test_citation_recall.py::test_citation_diagnostics[citations5-1-1-0-matched5-missing5-bad5]
+FAILED tests/test_citation_recall.py::test_ranking_wrong_citations_correct - ...
+FAILED tests/test_citation_recall.py::test_all_citations_empty - KeyError: 'c...
+FAILED tests/test_citation_recall.py::test_invalid_prediction_still_in_denominator[None]
+FAILED tests/test_citation_recall.py::test_invalid_prediction_still_in_denominator[invalid1]
+FAILED tests/test_citation_recall.py::test_invalid_prediction_still_in_denominator[invalid2]
+FAILED tests/test_citation_recall.py::test_cross_case_ids_and_empty_annotations
+FAILED tests/test_citation_recall.py::test_cli_json_and_historical_baseline
+14 failed, 1 passed in 0.37s
