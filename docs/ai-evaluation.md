@@ -94,3 +94,40 @@ PR 快速门禁同时运行两种离线入口。CLI 输出 JSON 文件路径；�
 Observed 模式真实执行 SQLite 合成质量规则，固定 mock 召回 3/3；
 HTTP MockTransport 回归还验证只引用真实 count ID 时为 0/3，旧指标仍为 1 或 0。
 本轮未调用真实模型，之前的真实模型失败记录未修改。
+
+## 独立审核第一轮修复：输入契约与评测快照
+
+审核基线为 PR #3 的 `eb1e4ac839e9ca04daf68ffecdfb29200225e625`。
+独立审核附件 4 项在原提交实际得到 2 failed / 2 passed；修复后原始附件 4/4 通过。
+原件及红阶段记录保存在 [审核证据](../evidence/citation-recall/review-round-1/README.md)，
+同样的测试函数（仅格式化并增加 pytest 标记）已进入 unit/regression 质量门禁。
+
+- **预测输入失败关闭**：只有省略 CLI `--predictions` 才请求 fixed mock；
+  显式文件必须为以案例 ID 为键的 JSON 对象，且与 Gold ID 完全一致。
+  文件内容为 null、数组、标量、畸形 JSON、重复键或非有限数字时退出非零，
+  不生成新评测结果，也不覆盖已有报告。Python API 历史的 `evaluate(path, None)`
+  仍为固定 mock；映射内单题 null 或其他合法 JSON 的非法预测结构仍按无效预测零命中计分。
+- **报告快照**：预测按题深拷贝，嵌套 tool、列表及无效预测原始结构均与调用方隔离；
+  fixed mock 的 citation、ranking 列表也不再共享原证据数组。返回报告可由调用方编辑，
+  但不会反向修改输入预测；这里不宣称报告对象本身不可变。
+- **Gold 契约**：version、case ID、rule、dataset 为非空字符串；cases 为非空数组且 ID 唯一；
+  labels、input.evidence 和 relevant 为非空字符串组成的数组（数组本身可为空），
+  relevant 必须属于该题 evidence。缺失 relevant 仍视为无标注；
+  显式 null 或字符串不是合法标注。保留题内 ID 去重、跨题独立计数。
+  tool 必须包含 name/dataset，dataset 必须与输入一致；带 root_cause 的观测 Gold
+  遵循既有三类标签和 inspect_samples 工具契约。
+  如果提供 observations，其对象 ID 必须唯一并与 evidence 集合一致；Provider 路径要求有 observations。
+- **Provider 快照**：在第一笔模型请求前校验完整 Gold，一次读取的原始 bytes 及其解析内容
+  贯穿模型输入、评测、SHA 和只读工具证据；即使评测期间文件替换也不混用新旧内容。
+  每次调用立即复制预测及统计数据，不接受后续调用复用对象导致的污染。
+  模型响应 JSON 拒绝重复键、非有限数字；非法模型 content 仍按单题失败计分。
+  负数、布尔值及非整数 token 计量视为未知，不生成伪造费用；有效 token 计费口径不变。
+- **Baseline 比较**：保留 dataset SHA、k、provider 的一致性要求，非法 envelope 拒绝；
+  缺失/null/布尔/非有限指标不计入 delta，溢出差值也不输出。
+  文件 JSON 中的 NaN/Infinity 与重复键直接拒绝。k 必须为正整数。
+
+历史三题完整/缩减引用仍分别为 1.0/0.25；加权跨题审核反例为 2/5，
+全无标注返回 null。本轮还使用仓库保留的真实模型 V1/V2 原始预测及 Gold
+进行**无网络离线回放**，确认原 Gold SHA、全部历史指标（含 tool_execution_success）、
+token 和成本均与历史记录一致；新增引用召回均为 0.0，不改写原始证据。
+这不是重新运行真实模型，也不宣称模型质量提升。

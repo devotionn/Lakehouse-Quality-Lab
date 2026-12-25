@@ -1,0 +1,86 @@
+{
+  "reviewed_commit": "eb1e4ac839e9ca04daf68ffecdfb29200225e625",
+  "original_review_tests": {
+    "before": {
+      "passed": 2,
+      "failed": 2
+    },
+    "after": {
+      "passed": 4,
+      "failed": 0
+    },
+    "function_ast_equal": true
+  },
+  "expanded_red": {
+    "passed": 16,
+    "failed": 42
+  },
+  "usage_red": {
+    "failed": 3
+  },
+  "related_regression": {
+    "passed": 101,
+    "failed": 0
+  },
+  "unit": {
+    "passed": 130,
+    "deselected": 28,
+    "failed": 0,
+    "coverage_percent": 59
+  },
+  "gates": {
+    "uv sync --frozen": "PASS",
+    "make lint": "PASS",
+    "make test": "PASS",
+    "make audit": "PASS",
+    "make ai": "PASS",
+    "make ai-observed": "PASS"
+  },
+  "historical_replay": {
+    "after-full": {
+      "metrics_equal": true,
+      "rows_equal": true,
+      "citation_recall_micro": 1.0,
+      "dataset_sha256": "d743e1ee1676afe239f7be21c7e50f10c6f64062ec56a18d74a1890848e66ab1"
+    },
+    "after-reduced": {
+      "metrics_equal": true,
+      "rows_equal": true,
+      "citation_recall_micro": 0.25,
+      "dataset_sha256": "d743e1ee1676afe239f7be21c7e50f10c6f64062ec56a18d74a1890848e66ab1"
+    },
+    "ai-evaluation": {
+      "metrics_equal": true,
+      "dataset_sha256": "d743e1ee1676afe239f7be21c7e50f10c6f64062ec56a18d74a1890848e66ab1",
+      "citation_recall_micro": 1.0
+    },
+    "ai-observed-evaluation": {
+      "metrics_equal": true,
+      "dataset_sha256": "136fc19b02261db8443885400992b7d5bd09aa938fad29c04eefdd71e9417d32",
+      "citation_recall_micro": 1.0
+    }
+  },
+  "null_file": {
+    "exit_code": 2,
+    "report_created": false,
+    "error": "ai_eval.py: error: Predictions file must contain an object keyed by case ID"
+  },
+  "historical_real_offline_replay": {
+    "tests": [
+      "test_historical_real_provider_replay[v1]",
+      "test_historical_real_provider_replay[v2]"
+    ],
+    "passed": 2,
+    "metrics_sha_tokens_cost_equal": true,
+    "citation_recall_micro": {
+      "v1": 0,
+      "v2": 0
+    },
+    "http_called": false
+  },
+  "audit": {
+    "dependencies": 45,
+    "known_vulnerabilities": 0,
+    "bandit_selected_issues": 0
+  }
+}

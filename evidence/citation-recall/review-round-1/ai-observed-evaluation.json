@@ -1,0 +1,135 @@
+{
+  "dataset_version": "synthetic-dq-observations-v1",
+  "dataset_sha256": "136fc19b02261db8443885400992b7d5bd09aa938fad29c04eefdd71e9417d32",
+  "provider": "fixed_mock",
+  "k": 3,
+  "metrics": {
+    "exact_match": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "schema_valid": 1.0,
+    "unsupported_citation_rate": 0.0,
+    "citation_coverage": 1.0,
+    "citation_recall_micro": 1.0,
+    "retrieval_recall_at_k": 1.0,
+    "mrr": 0.5,
+    "tool_call_accuracy": 1.0,
+    "root_cause_exact_match": 1.0
+  },
+  "rows": [
+    {
+      "id": "amount",
+      "valid": true,
+      "citation_ids": [
+        "amount_range:count",
+        "amount_range:sample:0"
+      ],
+      "relevant_ids": [
+        "amount_range:sample:0"
+      ],
+      "matched_relevant_ids": [
+        "amount_range:sample:0"
+      ],
+      "missing_relevant_ids": [],
+      "relevant_hit_count": 1,
+      "unsupported_citations": [],
+      "prediction": {
+        "labels": [
+          "invalid_fare"
+        ],
+        "root_cause": "invalid_fare",
+        "citations": [
+          "amount_range:count",
+          "amount_range:sample:0"
+        ],
+        "ranking": [
+          "amount_range:count",
+          "amount_range:sample:0"
+        ],
+        "tool": {
+          "name": "inspect_samples",
+          "dataset": "orders"
+        },
+        "suggestion": "Inspect sampled rows against the failed rule."
+      },
+      "latency_seconds": 2.514000016162754e-06
+    },
+    {
+      "id": "foreign_key",
+      "valid": true,
+      "citation_ids": [
+        "trip_fk:count",
+        "trip_fk:sample:0"
+      ],
+      "relevant_ids": [
+        "trip_fk:sample:0"
+      ],
+      "matched_relevant_ids": [
+        "trip_fk:sample:0"
+      ],
+      "missing_relevant_ids": [],
+      "relevant_hit_count": 1,
+      "unsupported_citations": [],
+      "prediction": {
+        "labels": [
+          "missing_reference"
+        ],
+        "root_cause": "missing_reference",
+        "citations": [
+          "trip_fk:count",
+          "trip_fk:sample:0"
+        ],
+        "ranking": [
+          "trip_fk:count",
+          "trip_fk:sample:0"
+        ],
+        "tool": {
+          "name": "inspect_samples",
+          "dataset": "orders"
+        },
+        "suggestion": "Inspect sampled rows against the failed rule."
+      },
+      "latency_seconds": 1.8129999830307497e-06
+    },
+    {
+      "id": "duplicate_cdc",
+      "valid": true,
+      "citation_ids": [
+        "delivery_seq:count",
+        "delivery_seq:sample:0"
+      ],
+      "relevant_ids": [
+        "delivery_seq:sample:0"
+      ],
+      "matched_relevant_ids": [
+        "delivery_seq:sample:0"
+      ],
+      "missing_relevant_ids": [],
+      "relevant_hit_count": 1,
+      "unsupported_citations": [],
+      "prediction": {
+        "labels": [
+          "duplicate_delivery"
+        ],
+        "root_cause": "duplicate_delivery",
+        "citations": [
+          "delivery_seq:count",
+          "delivery_seq:sample:0"
+        ],
+        "ranking": [
+          "delivery_seq:count",
+          "delivery_seq:sample:0"
+        ],
+        "tool": {
+          "name": "inspect_samples",
+          "dataset": "cdc_events"
+        },
+        "suggestion": "Inspect sampled rows against the failed rule."
+      },
+      "latency_seconds": 1.1120000067421643e-06
+    }
+  ],
+  "tokens": 0,
+  "cost": 0
+}

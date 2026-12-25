@@ -1,6 +1,7 @@
 """Configurable chat-completions evaluator for synthetic, actually executed DQ reports."""
 
 import argparse
+from copy import deepcopy
 from decimal import Decimal
 import json
 import os
@@ -13,7 +14,7 @@ from typing import Any
 
 import httpx
 
-from .ai_eval import evaluate, compare
+from .ai_eval import evaluate, compare, load_gold, _evaluate_loaded, parse_json
 from .dataset import ENTITIES, injected
 from .quality import SqliteQueries, evaluate as validate
 from .runtime import ROOT, evidence
@@ -179,18 +180,29 @@ class ChatProvider:
             },
         )
         response.raise_for_status()
-        payload = response.json()
-        content = payload["choices"][0]["message"]["content"]
+        payload = parse_json(response.content, "Model response JSON")
         try:
-            prediction = json.loads(content)
+            content = payload["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ValueError("Invalid model response envelope") from exc
+        try:
+            prediction = parse_json(content, "Model prediction JSON")
         except (ValueError, TypeError):
             prediction = {"invalid_json": True}
-        usage = payload.get("usage") or {}
+        usage = payload.get("usage")
+        if not isinstance(usage, dict):
+            usage = {}
+
+        def token_count(key: str) -> int | None:
+            value = usage.get(key)
+            return value if type(value) is int and value >= 0 else None
+
+        model = payload.get("model")
         return prediction, {
             "latency_seconds": time.monotonic() - started,
-            "model": payload.get("model", self.model),
-            "input_tokens": usage.get("prompt_tokens"),
-            "output_tokens": usage.get("completion_tokens"),
+            "model": model if isinstance(model, str) else self.model,
+            "input_tokens": token_count("prompt_tokens"),
+            "output_tokens": token_count("completion_tokens"),
         }
 
 
@@ -203,17 +215,18 @@ def evaluate_provider(
     for price in (price_in, price_out):
         if price is not None and (not price.is_finite() or price < 0):
             raise ValueError("Prices must be finite and nonnegative")
+    payload, dataset = load_gold(path, require_observations=True)
     predictions = {}
     timings = {}
-    for case in json.loads(path.read_text())["cases"]:
-        prediction, stats = provider.predict(case["input"])
-        predictions[case["id"]] = prediction
-        timings[case["id"]] = stats
-    result = evaluate(path, predictions)
+    for case in dataset["cases"]:
+        prediction, stats = provider.predict(deepcopy(case["input"]))
+        predictions[case["id"]] = deepcopy(prediction)
+        timings[case["id"]] = deepcopy(stats)
+    result = _evaluate_loaded(payload, dataset, predictions)
     result["provider"] = "real_chat_completions"
     result["requested_model"] = provider.model
     result["prompt_version"] = "v2_schema" if provider.schema_mode else "v1_json_object"
-    inputs = {case["id"]: case["input"] for case in json.loads(path.read_text())["cases"]}
+    inputs = {case["id"]: case["input"] for case in dataset["cases"]}
     for row in result["rows"]:
         row.update(timings[row["id"]])
         source = inputs[row["id"]]
@@ -231,7 +244,7 @@ def evaluate_provider(
         row["tool_execution"]["status"] == "executed" for row in result["rows"]
     ) / len(result["rows"])
     fully_counted = all(
-        isinstance(row["input_tokens"], int) and isinstance(row["output_tokens"], int)
+        all(type(row[key]) is int and row[key] >= 0 for key in ("input_tokens", "output_tokens"))
         for row in timings.values()
     )
     result["tokens"] = (
@@ -282,7 +295,7 @@ def main():
     else:
         result = evaluate(path)
     if args.baseline:
-        result["delta"] = compare(result, json.loads(args.baseline.read_text()))
+        result["delta"] = compare(result, parse_json(args.baseline.read_bytes(), "Baseline JSON"))
     print(evidence("ai-observed-evaluation", result))
 
 

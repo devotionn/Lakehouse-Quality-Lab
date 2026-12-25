@@ -1,0 +1,4 @@
+FAILED tests/test_ai_boundaries.py::test_provider_invalid_usage_is_unknown[-1]
+FAILED tests/test_ai_boundaries.py::test_provider_invalid_usage_is_unknown[True]
+FAILED tests/test_ai_boundaries.py::test_provider_invalid_usage_is_unknown[3]
+3 failed, 68 deselected in 0.21s
