@@ -24,3 +24,17 @@ AI 评测器已使用真实本地模型执行推理，但未通过语义质量�
 | 分布式网络及磁盘故障、Binlog CDC | 已规划 | 待扩展工作。 |
 
 [持久化证据索引](evidence-index.md)关联准确的执行记录与保留的观测数据，包括 Commit、Run、Job 和 Artifact 标识。
+
+## AI 引用召回扩展（2026-12-26，本地执行）
+
+基于 main `65ae28d` 新增最终引用的微平均相关证据召回和缺失诊断。
+离线 mock 与实际 SQL 观测 Gold 的 mock 路径已本地执行；原真实模型能力限制保持不变。
+详见 [指标规范与回归](ai-evaluation.md#引用证据召回率ai-01) 和
+[本轮证据](../evidence/citation-recall/README.md)。本轮未重跑外部湖仓持久化集成矩阵。
+
+### AI-01 第一轮独立审核修复
+
+在 PR #3 的 eb1e4ac 基线上独立复现审核附件 2 failed / 2 passed；
+修复显式 null 预测文件回退、外部对象引用污染、Gold 契约缺口及相邻 Provider/Baseline 边界。
+历史模型 V1/V2 仅离线回放，未重跑外部模型或持久化服务。
+见 [独立审核执行证据](../evidence/citation-recall/review-round-1/README.md)。

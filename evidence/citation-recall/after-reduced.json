@@ -1,0 +1,144 @@
+{
+  "dataset_version": "mobility-quality-v1",
+  "dataset_sha256": "d743e1ee1676afe239f7be21c7e50f10c6f64062ec56a18d74a1890848e66ab1",
+  "provider": "external_predictions",
+  "k": 3,
+  "metrics": {
+    "exact_match": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "schema_valid": 1.0,
+    "unsupported_citation_rate": 0.0,
+    "citation_coverage": 1.0,
+    "citation_recall_micro": 0.25,
+    "retrieval_recall_at_k": 1.0,
+    "mrr": 1.0,
+    "tool_call_accuracy": 1.0,
+    "root_cause_exact_match": null
+  },
+  "rows": [
+    {
+      "id": "case-01",
+      "valid": true,
+      "citation_ids": [
+        "rule-fare"
+      ],
+      "relevant_ids": [
+        "row-7"
+      ],
+      "matched_relevant_ids": [],
+      "missing_relevant_ids": [
+        "row-7"
+      ],
+      "relevant_hit_count": 0,
+      "unsupported_citations": [],
+      "prediction": {
+        "labels": [
+          "invalid_fare"
+        ],
+        "root_cause": "invalid_fare",
+        "citations": [
+          "rule-fare"
+        ],
+        "ranking": [
+          "row-7",
+          "rule-fare"
+        ],
+        "tool": {
+          "name": "inspect_samples",
+          "dataset": "orders"
+        },
+        "suggestion": "Inspect sampled rows against the failed rule."
+      },
+      "latency_seconds": null
+    },
+    {
+      "id": "case-02",
+      "valid": true,
+      "citation_ids": [
+        "fk-trip"
+      ],
+      "relevant_ids": [
+        "row-3"
+      ],
+      "matched_relevant_ids": [],
+      "missing_relevant_ids": [
+        "row-3"
+      ],
+      "relevant_hit_count": 0,
+      "unsupported_citations": [],
+      "prediction": {
+        "labels": [
+          "missing_reference"
+        ],
+        "root_cause": "missing_reference",
+        "citations": [
+          "fk-trip"
+        ],
+        "ranking": [
+          "row-3",
+          "fk-trip"
+        ],
+        "tool": {
+          "name": "inspect_samples",
+          "dataset": "orders"
+        },
+        "suggestion": "Inspect sampled rows against the failed rule."
+      },
+      "latency_seconds": null
+    },
+    {
+      "id": "case-03",
+      "valid": true,
+      "citation_ids": [
+        "offset-1"
+      ],
+      "relevant_ids": [
+        "offset-1",
+        "offset-2"
+      ],
+      "matched_relevant_ids": [
+        "offset-1"
+      ],
+      "missing_relevant_ids": [
+        "offset-2"
+      ],
+      "relevant_hit_count": 1,
+      "unsupported_citations": [],
+      "prediction": {
+        "labels": [
+          "duplicate_delivery"
+        ],
+        "root_cause": "duplicate_delivery",
+        "citations": [
+          "offset-1"
+        ],
+        "ranking": [
+          "offset-1",
+          "offset-2"
+        ],
+        "tool": {
+          "name": "inspect_samples",
+          "dataset": "cdc_events"
+        },
+        "suggestion": "Inspect sampled rows against the failed rule."
+      },
+      "latency_seconds": null
+    }
+  ],
+  "tokens": null,
+  "cost": null,
+  "delta": {
+    "exact_match": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "schema_valid": 0.0,
+    "unsupported_citation_rate": 0.0,
+    "citation_coverage": 0.0,
+    "retrieval_recall_at_k": 0.0,
+    "mrr": 0.0,
+    "tool_call_accuracy": 0.0
+  }
+}
